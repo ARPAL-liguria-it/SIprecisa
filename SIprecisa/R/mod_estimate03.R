@@ -247,6 +247,8 @@ mod_estimate03_server <- function(id, r) {
 
     # when save is clicked the results are stored into r ----
     observeEvent(input$save, {
+      # incomplete or outdated results must not be saved
+      req(savedel_flag() == "save")
 
       r$estimate03[[input$parameter]]$parameter <- r$estimate03x$parameter
       r$estimate03[[input$parameter]]$udm <- r$estimate03x$udm
@@ -297,9 +299,14 @@ mod_estimate03_server <- function(id, r) {
     savedel_flag <- reactive({
       req(input$parameter)
 
-      ifelse(r$estimate03x$click != 1, "cantsave",
-      ifelse(r$estimate03[[input$parameter]]$saved |> isTRUE(), "delete", "save")
-      )
+      if (r$estimate03[[input$parameter]]$saved |> isTRUE()) {
+        "delete"
+      } else if (isTRUE(r$estimate03x$click == 1) &&
+                 !isFALSE(r$estimate03x$sufficient)) {
+        "save"
+      } else {
+        "cantsave"
+      }
     })
 
     observeEvent(savedel_flag(), {

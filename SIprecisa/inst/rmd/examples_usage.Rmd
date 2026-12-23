@@ -121,7 +121,7 @@ concentrazione di 3 ng/L, evidenziano che:
     relativo pari al 14.4%.
 -   la media delle misure risulta essere 2.99 ng/L con un intervallo di confidenza
     al livello del 95% pari 2.89 - 3.08 ng/L.
--   il recupero risulta pari al 98.6% e il _bias_ è -0.0438 ng/L o -1.47% rispetto
+-   il recupero risulta pari al 98.6% e il _bias_ è -0.0438 ng/L o -1.46% rispetto
     al valore di riferimento. Tale _bias_, secondo il calcolo dell' $E_n$ risulta
     essere non significativo ( $E_n$ sperimentale = 0.4199).
 
@@ -252,7 +252,7 @@ Rosalia predispone la seguente tabella:
     resoconto in formato pdf.
 
 Rosalia si deve ricredere: il valore misurato da Mario risulta avere un recupero
-del 98% e un _bias_ di -0.710 ng/L, pari al -2.03% del valore di sifilone
+del 98% e un _bias_ di -0.710 ng/L, pari al -1.99% del valore di sifilone
 certificato.
 Il calcolo dell'errore normalizzato conferma l'assenza di un _bias_ statisticamente
 significativo ( $E_n$ = 0.1671).

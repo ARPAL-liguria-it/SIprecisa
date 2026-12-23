@@ -113,10 +113,10 @@ testServer(
                   'normality', 'outliers',
                   'parameter', 'plotlyboxplot',
                   'plotlyconfint', "precision",
-                  'significance','summary', 'udm',
+                  'significance', 'sufficient', 'summary', 'udm',
                   'trueness', 'ttest'),
                 ignore.order = TRUE)
-    expect_length(names(r$estimate03x), 13)
+    expect_length(names(r$estimate03x), 14)
 })
 
 test_that("module estimate032 for precision parameters on paired values input ui works", {

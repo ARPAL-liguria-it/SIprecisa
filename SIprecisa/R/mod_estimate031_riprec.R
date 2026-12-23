@@ -846,29 +846,40 @@ mod_estimate031_riprec_server <- function(id, r) {
     })
 
 
+    # results can be saved only when there are enough values ----
+    observe({
+      r$estimate03x$sufficient <- minval() >= 6
+    })
+
     # saving the outputs ----
 
     observeEvent(precision_html(), {
+      req(minval() >= 6)
 
-      # output dataset
-      r$estimate03x$data <- mydata()[, !r$loadfile02$parvar, with = FALSE]
-      r$estimate03x$data[, "rimosso"] <- ifelse(is_outlier() == TRUE, "s\u00EC", "no")
+      # all the results are calculated before storing any of them: if one is not
+      # available, the stored results are not partially updated
+      mydataset <- mydata()[, !r$loadfile02$parvar, with = FALSE]
+      mydataset[, "rimosso"] <- ifelse(is_outlier() == TRUE, "s\u00EC", "no")
 
-      # summary table
-      r$estimate03x$summary <- summarytable()
+      has_reference <- r$estimate03x$refvalue != 0
 
-      # plots
-      r$estimate03x$plotlyboxplot <- plotlyboxplot()
-      r$estimate03x$plotlyconfint <- plotlyconfint()
+      results <- list(
+        data = mydataset,
+        summary = summarytable(),
+        plotlyboxplot = plotlyboxplot(),
+        plotlyconfint = plotlyconfint(),
+        normality = shapiro_html(),
+        outliers = outliers_html(),
+        trueness = if (has_reference) trueness_html() else NA,
+        precision = precision_html(),
+        ttest = if (has_reference) test_results() else NA,
+        # flag for when ready to be saved
+        click = 1
+      )
 
-      # test results
-      r$estimate03x$normality <- shapiro_html()
-      r$estimate03x$outliers <- outliers_html()
-      r$estimate03x$trueness <- ifelse(r$estimate03x$refvalue == 0, NA, trueness_html())
-      r$estimate03x$precision <- precision_html()
-      r$estimate03x$ttest <- ifelse(r$estimate03x$refvalue == 0, NA, test_results())
-      # flag for when ready to be saved
-      r$estimate03x$click <- 1
+      for (i in names(results)) {
+        r$estimate03x[[i]] <- results[[i]]
+      }
 
       # the plot is saved only when the save button is clicked
     })

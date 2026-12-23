@@ -74,6 +74,8 @@ trueness_caption <- "Prestazioni di giustezza per l'analita %s."
 norefvalue <- "Non applicabile per mancanza di un valore di riferimento."
 
 analytes <- names(params$estimate03)[names(params$estimate03) %notin% c("myparameter", "saved_flag")]
+# analytes selected but not saved must not affect the report
+analytes <- Filter(function(x) isTRUE(params$estimate03[[x]]$saved), analytes)
 myorder <- as.character(params$loadfile02$parlist)
 
 ordered_analytes <- analytes[order(match(analytes, myorder))]

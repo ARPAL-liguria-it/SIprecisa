@@ -16,44 +16,15 @@ signiftodigits <- function(value,
   stopifnot(is.numeric(value),
             all.equal(signif, as.integer(signif)))
 
-  if (is.infinite(value)){
-    0
-  } else {
+  # the number is rounded first, as rounding can add an integer digit:
+  # 9.996 with 3 significant figures is 10.0
+  magnitude <- floor(log10(abs(signif(value, signif))))
 
-  # the number is converted to text with the desired significant figures
-  sprintf_txt <- paste0("%#.", signif, "g")
-  value_text <- sprintf(sprintf_txt, value)
+  # zero has no order of magnitude, it is formatted as a one digit number
+  magnitude <- ifelse(value == 0, 0, magnitude)
 
-  # splitting integers from decimals
-  value_digits <- strsplit(value_text, "\\.")
-  value_digits[[1]][[1]] <- gsub("-", "" , value_digits[[1]][[1]])
-
-  # counting the integers
-  integers <- value_digits[[1]][[1]]
-  value_integers <- nchar(integers)
-
-  # if the integers are not enough for the requested significant figures,
-  # or the data has been expressed in scientific notation, the number of decimals
-  # is 0, otherwise, the decimals are counted.
-  if(value_integers < signif) {
-  # counting the decimals
-  decimals <- ifelse(length(value_digits[[1]]) == 1,
-                     paste0(rep("0", signif - value_integers), collapse = ""),
-                     value_digits[[1]][[2]])
-  value_decimals <- nchar(decimals)
-
-  # checking if the number is scientific notation
-  is_scientific <- "e" %in% strsplit(decimals, "")[[1]]
-
-  ndigits <- ifelse(is_scientific, 0, value_decimals)
-  ndigits
-
-  } else {
-
-    ndigits <- 0
-    ndigits
-    }
-  }
+  # no decimals are required for not finite or missing values
+  ifelse(is.finite(value), pmax(0, signif - 1 - magnitude), 0)
 }
 
 #' Formatting a number with a given number of significant figures
@@ -297,40 +268,15 @@ hline <- function(y = 0,
   )
 }
 
-#' Latest Github tag release and publishing date
+#' Version of the installed package
 #'
-#' @description The function returns a string with the latest Github tag release
-#' and publishing date.
+#' @description The function returns the version of the package that is actually
+#' running. Neither the internet connection nor external services are required.
 #'
-#' @param owner a character value with the owner of the repository.
-#' @param repo a character value with name of the repository.
-#' @param tag a character value with the tag of the release. Default is "latest".
-#'
-#' @return a {string} in italian language.
+#' @return a character value, such as "v1.1.1".
 #'
 #' @noRd
-#' @importFrom gh gh
-get_gh_version <- function(owner,
-                           repo,
-                           tag = "latest"){
-
-  stopifnot(
-    is.character(owner),
-    is.character(repo),
-    is.character(tag)
-  )
-
-  mytag <- ifelse(tag != "latest", paste0("tags/", tag), tag)
-
-  info <- gh::gh("GET /repos/{owner}/{repo}/releases/{tag}",
-                 owner = owner,
-                 repo = repo,
-                 tag = mytag)
-
-  paste0(info$tag_name,
-         " del ",
-         info$published_at |> as.Date())
-
-
+#' @importFrom utils packageVersion
+app_version <- function() {
+  paste0("v", utils::packageVersion("SIprecisa"))
 }
-
