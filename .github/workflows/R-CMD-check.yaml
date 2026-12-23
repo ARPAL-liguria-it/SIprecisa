@@ -7,19 +7,22 @@ on:
     branches: [stable, main, master]
   release:
     types: [published]
+  workflow_dispatch:
 
 name: R-CMD-check
 
 jobs:
   R-CMD-check:
-    runs-on: ubuntu-latest
+    # pinned: ubuntu-latest changes over time
+    runs-on: ubuntu-24.04
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      NOT_CRAN: true
       R_KEEP_PKG_SOURCE: yes
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Setup Pandoc
         uses: r-lib/actions/setup-pandoc@v2
@@ -47,7 +50,6 @@ jobs:
         with:
           working-directory: './SIprecisa'
           r-version: 'renv'
-          http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
 
       - name: install packages listed by renv
