@@ -16,44 +16,15 @@ signiftodigits <- function(value,
   stopifnot(is.numeric(value),
             all.equal(signif, as.integer(signif)))
 
-  if (is.infinite(value)){
-    0
-  } else {
+  # the number is rounded first, as rounding can add an integer digit:
+  # 9.996 with 3 significant figures is 10.0
+  magnitude <- floor(log10(abs(signif(value, signif))))
 
-  # the number is converted to text with the desired significant figures
-  sprintf_txt <- paste0("%#.", signif, "g")
-  value_text <- sprintf(sprintf_txt, value)
+  # zero has no order of magnitude, it is formatted as a one digit number
+  magnitude <- ifelse(value == 0, 0, magnitude)
 
-  # splitting integers from decimals
-  value_digits <- strsplit(value_text, "\\.")
-  value_digits[[1]][[1]] <- gsub("-", "" , value_digits[[1]][[1]])
-
-  # counting the integers
-  integers <- value_digits[[1]][[1]]
-  value_integers <- nchar(integers)
-
-  # if the integers are not enough for the requested significant figures,
-  # or the data has been expressed in scientific notation, the number of decimals
-  # is 0, otherwise, the decimals are counted.
-  if(value_integers < signif) {
-  # counting the decimals
-  decimals <- ifelse(length(value_digits[[1]]) == 1,
-                     paste0(rep("0", signif - value_integers), collapse = ""),
-                     value_digits[[1]][[2]])
-  value_decimals <- nchar(decimals)
-
-  # checking if the number is scientific notation
-  is_scientific <- "e" %in% strsplit(decimals, "")[[1]]
-
-  ndigits <- ifelse(is_scientific, 0, value_decimals)
-  ndigits
-
-  } else {
-
-    ndigits <- 0
-    ndigits
-    }
-  }
+  # no decimals are required for not finite or missing values
+  ifelse(is.finite(value), pmax(0, signif - 1 - magnitude), 0)
 }
 
 #' Formatting a number with a given number of significant figures
@@ -112,7 +83,6 @@ htmltormarkdown <- function(htmlstring){
     (\(x) gsub("</li>", "", x) )() |>
     (\(x) gsub("\u03b1", "$\\\\alpha$", x) )() |>
     (\(x) gsub("\u03bd", "$\\\\nu$", x) )() |>
-    (\(x) gsub("\u2013", "\\\\textendash\\\\", x) )() |>
     (\(x) gsub("\u21e8", "\n $\\\\Rightarrow$", x) )() |>
     (\(x) gsub("\u00b1", "$\\\\pm$", x) )() |>
     (\(x) gsub("R\u00B2", "$\\\\mathrm{R}^2$", x) )() |>
@@ -129,25 +99,20 @@ htmltormarkdown <- function(htmlstring){
   }
 }
 
-#' Rendering of an RMarkdown report
+#' Text output with the results of a test
 #'
-#' @description The function passes some parameters to a RMarkdown file for
-#'  automatic reporting.
+#' @description The body of a {bslib} card is a flex container: without the
+#'  \code{div}, each part of a sentence with a tag, such as \code{<i>p</i>},
+#'  is shown on its own line.
 #'
-#' @param input the {rmd} report template.
-#' @param output a temporary file for writing the content of the new report.
-#' @param params the parameters to be passed to the remport template.
+#' @param outputId the id of the output.
 #'
-#' @return the function passes the parameters to a {Rmd} report template
+#' @return a \code{div} with an \code{htmlOutput}.
 #'
 #' @noRd
-#' @importFrom rmarkdown render
-render_report <- function(input, output, params) {
-  rmarkdown::render(input,
-                    output_file = output,
-                    params = params,
-                    envir = new.env(parent = globalenv())
-                    )
+#' @import shiny
+result_text <- function(outputId) {
+  tags$div(htmlOutput(outputId))
 }
 
 #' {\%notin\%} operator
@@ -198,6 +163,7 @@ help_card <- function(card_title,
 #' The help text is stored in Rmarkwdown files placed into the \code{/inst/rmd}
 #' package folder.
 #'
+#' @param id the class id.
 #' @param todotitle the title for the first panel.
 #' @param tipstitle the title for the second panel.
 #' @param togettitle the title for the third panel.
@@ -212,7 +178,8 @@ help_card <- function(card_title,
 #' @noRd
 #' @importFrom bslib accordion accordion_panel
 #' @importFrom shiny icon includeMarkdown
-help_accordion <- function(todotitle,
+help_accordion <- function(id,
+                           todotitle,
                            tipstitle,
                            togettitle,
                            todofile,
@@ -232,7 +199,7 @@ help_accordion <- function(todotitle,
     eval()
 
   bslib::accordion(
-    id = "help",
+    id = id,
     open = "todo",
     bslib::accordion_panel(icon = shiny::icon("hammer"),
                     title = todotitle,
@@ -295,40 +262,15 @@ hline <- function(y = 0,
   )
 }
 
-#' Latest Github tag release and publishing date
+#' Version of the installed package
 #'
-#' @description The function returns a string with the latest Github tag release
-#' and publishing date.
+#' @description The function returns the version of the package that is actually
+#' running. Neither the internet connection nor external services are required.
 #'
-#' @param owner a character value with the owner of the repository.
-#' @param repo a character value with name of the repository.
-#' @param tag a character value with the tag of the release. Default is "latest".
-#'
-#' @return a {string} in italian language.
+#' @return a character value, such as "v1.1.1".
 #'
 #' @noRd
-#' @importFrom gh gh
-get_gh_version <- function(owner,
-                           repo,
-                           tag = "latest"){
-
-  stopifnot(
-    is.character(owner),
-    is.character(repo),
-    is.character(tag)
-  )
-
-  mytag <- ifelse(tag != "latest", paste0("tags/", tag), tag)
-
-  info <- gh::gh("GET /repos/{owner}/{repo}/releases/{tag}",
-                 owner = owner,
-                 repo = repo,
-                 tag = mytag)
-
-  paste0(info$tag_name,
-         " del ",
-         info$published_at |> as.Date())
-
-
+#' @importFrom utils packageVersion
+app_version <- function() {
+  paste0("v", utils::packageVersion("SIprecisa"))
 }
-

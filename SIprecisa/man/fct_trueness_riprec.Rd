@@ -31,7 +31,7 @@ A list with the following items:
    \item{recovery}{a numeric value with the relative recovery for the
                    mean measurement values.}
    \item{bias}{a numeric value with the bias for the mean measurement values.}
-   \item{bias_rel}{a numeric value with the relative bias for the mean measurement values.}
+   \item{relative_bias}{a numeric value with the percent bias relative to the reference value.}
    \item{bias_rmse}{a numeric value with the root mean square error for the bias
                     of the mean measurement values.}
  }

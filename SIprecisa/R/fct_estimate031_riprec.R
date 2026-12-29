@@ -229,9 +229,9 @@ fct_ttest_riprec <- function(data,
   mymeanconfint <- c(NA, NA)
   mymeanconfint[1] <- ttest$conf.int[1] |> format_sigfig()
   mymeanconfint[2] <- ttest$conf.int[2] |> format_sigfig()
-  tvalue <- ttest$statistic |> abs() |> (\(x) sprintf("%.4f", x))()
+  tvalue <- ttest$statistic |> abs()
   dof <- ttest$parameter
-  tcritical <- stats::qt(alpha, dof) |> (\(x) sprintf("%.4f", x))()
+  tcritical <- stats::qt(alpha, dof)
   pvalue <- ttest$p.value |> (\(x) sprintf("%.4f", x))()
 
   # Being clear with some text
@@ -243,6 +243,7 @@ fct_ttest_riprec <- function(data,
 
   negative <- "Il bias delle misure rispetto al valore di riferimento non \u00E8 statisticamente significativo"
 
+  # the comparison must be performed on numbers, before any text formatting
   result <- ifelse(tvalue < tcritical, negative, positive)
 
   list(hypotheses = c("h0" = h0_text,
@@ -252,8 +253,8 @@ fct_ttest_riprec <- function(data,
                 "uprci" = mymeanconfint[2]),
        test = c("dof" = dof |> as.character(),
                 "alpha" = (1 - alpha) |> (\(x) sprintf("%.3f", x))(),
-                "tsper" = unname(tvalue),
-                "ttheo" = tcritical,
+                "tsper" = sprintf("%.4f", tvalue),
+                "ttheo" = sprintf("%.4f", tcritical),
                 "pvalue" = pvalue),
        result = unname(result))
 
@@ -618,6 +619,8 @@ ggboxplot_riprec <- function(data,
                          ggplot2::aes(x = "misure",
                                       y = !!quo_response,
                                       col = rimosso),
+                         # the key of a level without points is drawn too
+                         show.legend = TRUE,
                          width = 0.2) +
     ggplot2::scale_y_continuous(limits = c(ymin, ymax)) +
     ggplot2::labs(x = ggplot2::element_blank(),
@@ -815,7 +818,7 @@ fct_precision_riprec <- function(data,
 #'    \item{recovery}{a numeric value with the relative recovery for the
 #'                    mean measurement values.}
 #'    \item{bias}{a numeric value with the bias for the mean measurement values.}
-#'    \item{bias_rel}{a numeric value with the relative bias for the mean measurement values.}
+#'    \item{relative_bias}{a numeric value with the percent bias relative to the reference value.}
 #'    \item{bias_rmse}{a numeric value with the root mean square error for the bias
 #'                     of the mean measurement values.}
 #'  }
@@ -857,7 +860,9 @@ fct_trueness_riprec <- function(data,
       mean() |>
       sqrt()
 
-  relative_bias <- (bias / mean_value * 100)
+  relative_bias <- ifelse(refvalue == 0,
+                          NA,
+                          (bias / refvalue * 100))
 
   list(
     alpha = (1 - myalpha)/2,

@@ -106,10 +106,10 @@ testServer(
                   'parameter', 'plotlyboxplot',
                   'plotlyconfint', "precision",
                   'refuncertainty', 'refvalue',
-                  'significance', 'summary',
+                  'significance', 'sufficient', 'summary',
                   'trueness', 'ttest', 'udm'),
                 ignore.order = TRUE)
-    expect_length(names(r$estimate03x), 15)
+    expect_length(names(r$estimate03x), 16)
 })
 
 testServer(

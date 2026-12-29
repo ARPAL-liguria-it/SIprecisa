@@ -324,7 +324,7 @@ rowsummary_recuno <- function(data,
 #'    \item{recovery}{a numeric value with the relative recovery for the
 #'                    mean measurement values.}
 #'    \item{bias}{a numeric value with the bias for the mean measurement values.}
-#'    \item{bias_rel}{a numeric value with the relative bias for the mean measurement values.}
+#'    \item{relative_bias}{a numeric value with the percent bias relative to the reference value.}
 #'  }
 #'
 #' @export
@@ -348,7 +348,9 @@ fct_trueness_recuno <- function(data,
 
   bias <- (value - refvalue)
 
-  relative_bias <- (bias / value * 100)
+  relative_bias <- ifelse(refvalue == 0,
+                          NA,
+                          (bias / refvalue * 100))
 
   list(
     recovery = recovery,

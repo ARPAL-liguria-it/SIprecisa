@@ -1,0 +1,162 @@
+---
+title: "`r ifelse(format == "pdf", "Determinazione di parametri prestazionali di metodi di misura", "Riepilogo dei parametri prestazionali di metodi di misura")`"
+lang: it
+format:
+  typst:
+    papersize: a4
+    margin:
+      x: 2.5cm
+      y: 2.5cm
+    # font included in Typst: the report is the same on every computer
+    mainfont: "Linux Libertine"
+    fontsize: 11pt
+    include-in-header:
+      text: |
+        #set page(
+          header: align(left, image("logo.svg", height: 0.8cm)),
+          footer: align(center, context [
+            #counter(page).get().first() di #counter(page).final().first()
+          ])
+        )
+        // long tables continue on the next page, while plots are kept together
+        // with their captions
+        #show figure.where(kind: "quarto-float-tbl"): set block(breakable: true)
+        #show table.cell: set text(size: 10pt)
+  docx: default
+---
+
+```{r setup, include=FALSE}
+testmode <- isTRUE(params$report04$testmode)
+sysdate <- if (testmode) "testdate" else format(Sys.time(), "%Y-%m-%d")
+systime <- if (testmode) "testtime" else format(Sys.time(), "%H:%M:%S")
+aim <- params$aim01$aim
+content <- params$report04$content
+document <- ifelse(format == "pdf", "report", "riepilogo")
+
+# missing results are not printed
+has_text <- function(x) length(x) == 1 && !is.na(x) && nzchar(x)
+paragraph <- function(x) if (has_text(x)) cat("\n\n", x, "\n\n", sep = "")
+# the heading is not printed if there is nothing below it
+section <- function(title, ...) {
+  if (any(vapply(list(...), has_text, logical(1)))) {
+    cat("\n\n## ", title, "\n\n", sep = "")
+    for (i in list(...)) paragraph(i)
+  }
+}
+```
+
+```{r disclaimer, echo=FALSE, results="asis", eval=format == "docx"}
+paragraph(paste(
+  "Questo riepilogo in formato Word è liberamente modificabile e quindi non è",
+  "utilizzabile per l'archiviazione di informazioni rilevanti circa i parametri",
+  "prestazionali di metodi analitici. A tale scopo, è possibile utilizzare il",
+  "report in formato pdf prodotto da SIprecisa."
+))
+```
+
+```{r information, echo=FALSE, results="asis"}
+information <- c("Scopo" = "expaim",
+                 "Metodo" = "method",
+                 "Campioni" = "samples",
+                 "Operatori" = "workers",
+                 "Strumento di misura" = "instrument",
+                 "Descrizione" = "description",
+                 "Interpretazione" = "discussion")
+
+for (i in names(information)) {
+  paragraph(paste0("**", i, ":** ",
+                   escape_markdown(params$report04[[information[[i]]]])))
+}
+```
+
+{{< pagebreak >}}
+
+```{r results, echo=FALSE, results="asis"}
+for (i in seq_along(results)) {
+  result <- results[[i]]
+  analyte <- escape_markdown(names(results)[i])
+
+  cat("\n\n# ", analyte, "\n\n", sep = "")
+
+  # raw data
+  if (aim != "recuno") {
+    caption <- if (has_text(result$udm)) {
+      sprintf("Misure espresse in %s per l'analita %s.",
+              escape_markdown(result$udm), analyte)
+    } else {
+      sprintf("Misure per l'analita %s.", analyte)
+    }
+    cat(report_table(result$data, paste0("data-", i), caption))
+  }
+
+  # summary statistics
+  cat(report_table(result$summary, paste0("summary-", i),
+                   sprintf(ifelse(aim == "recuno",
+                                  "Valori per l'analita %s.",
+                                  "Statistiche di base per l'analita %s."),
+                           analyte)))
+
+  # plot
+  cat("\n\n![", report_plot_caption(aim, names(results)[i], result), "](",
+      plots[i], "){#fig-plot-", i, " width=100%}\n\n", sep = "")
+
+  if ("normality" %in% content) {
+    section("Test per la verifica della normalità (Shapiro-Wilk)", result$normality)
+    section("Test per l'identificazione di possibili outliers (GESD)", result$outliers)
+  }
+
+  if ("precision" %in% content) {
+    section("Prestazioni di precisione", result$precision)
+  }
+
+  if ("trueness" %in% content) {
+    if (isTRUE(result$refvalue == 0)) {
+      section("Prestazioni di giustezza",
+              "Non applicabile per mancanza di un valore di riferimento.")
+    } else {
+      section("Prestazioni di giustezza", result$trueness, result$ttest)
+    }
+  }
+
+  cat("\n\n{{< pagebreak >}}\n\n")
+}
+```
+
+# Validazione dei calcoli
+
+A ogni rilascio il codice viene sottoposto a una serie di test per la verifica
+della correttezza dei risultati forniti.
+Il rilascio avviene solo nel caso in cui tutti i test risultino superati.
+
+L'applicazione è distribuita in un ambiente protetto da aggiornamenti o modifiche
+accidentali.
+
+Maggiori dettagli sono consultabili all'indirizzo
+<https://github.com/ARPAL-liguria-it/SIprecisa/actions>
+o eseguendo `devtools::check()` e `covr::report()` sul codice sorgente
+dell'applicazione.
+
+## Informazioni sulla sessione
+
+Al fine di migliorare la riproducibilità dei risultati e risalire alla causa di
+eventuali problemi, in questa sezione vengono riportate alcune informazioni di
+base sulla sessione dell'utente che ha richiesto la generazione di
+questo `r document`.
+
+```{r session, echo=FALSE, results="asis"}
+platform <- unlist(params$report04$info$platform)
+
+cat(report_table(
+  data.frame("Impostazione" = names(platform), "Valore" = unname(platform)),
+  "session",
+  "Informazioni sulla sessione: sistema operativo e variabili di sistema.",
+  widths = c(20, 80)
+))
+```
+
+`r ifelse(format == "pdf", "Report", "Riepilogo")` creato il `r sysdate` alle `r systime`.
+
+© 2023. Questo `r document` è stato prodotto con il pacchetto SIprecisa `r params$aim01$version`
+e rilasciato con licenza [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/).
+Per informazioni o segnalazioni, rivolgersi ad Andrea Bazzano
+([andrea.bazzano@arpal.liguria.it](mailto:andrea.bazzano@arpal.liguria.it)).

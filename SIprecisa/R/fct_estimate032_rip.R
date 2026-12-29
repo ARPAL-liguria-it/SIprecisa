@@ -258,6 +258,8 @@ ggboxplot_rip <- function(data,
                          ggplot2::aes(x = "differenze",
                                       y = rel_diff * 100,
                                       col = rimosso),
+                         # the key of a level without points is drawn too
+                         show.legend = TRUE,
                          width = 0.2) +
     ggplot2::labs(x = ggplot2::element_blank(),
                   y = ylabtitle1,

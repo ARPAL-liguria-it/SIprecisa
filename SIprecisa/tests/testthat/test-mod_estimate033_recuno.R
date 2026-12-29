@@ -69,7 +69,7 @@ testServer(
 "<ul>
   <li> Recupero = 54.3 &percnt;</li>
   <li> Bias = -0.0201 ug/L</li>
-  <li> Bias = -84.1 &percnt;</li>
+  <li> Bias = -45.7 &percnt;</li>
 </ul>")
 
 

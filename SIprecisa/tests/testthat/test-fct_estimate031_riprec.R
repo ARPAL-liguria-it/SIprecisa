@@ -91,7 +91,7 @@ test_that("Errors are correctly handled for GESD outlier test", {
   faildf <- data.frame(a = c(1, 2))
   faildf1 <- data.frame(a = 1:5)
   expect_error(fct_gesd(faildf$a), "")
-  expect_error(fct_GESD(faildf1$a, signif = 0.05), "")
+  expect_error(fct_gesd(faildf1$a, significance = 0.05), "significance")
 })
 
 test_that("Calculations are correct for GESD outlier test", {
