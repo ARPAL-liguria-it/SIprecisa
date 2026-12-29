@@ -1,6 +1,6 @@
 # SIprecisa: piano di miglioramento
 
-Aggiornato il 23 dicembre 2026. Il piano punta a un software più semplice da
+Aggiornato il 29 dicembre 2026. Il piano punta a un software più semplice da
 mantenere, più rapido e più facile da usare, in cui ogni risultato sia testato,
 riproducibile e riconducibile alla versione che lo ha prodotto.
 
@@ -42,7 +42,7 @@ riproducibile e riconducibile alla versione che lo ha prodotto.
 - Test sulle proprietà: verdetto coerente con il p-value, recupero e bias coerenti
   tra loro, risultati indipendenti dall'ordine dei dati.
 - Test completi dell'interfaccia con Playwright: caricamento, calcolo, esclusione,
-  salvataggio, report. Gli stessi test valgono per Docker e per shinylive.
+  salvataggio, report.
 - Matrice requisito, norma, funzione, test, esito, generata dalla CI.
 - Misura di riferimento dei tempi attuali, sul server e su un PC del laboratorio.
 
@@ -146,25 +146,6 @@ e una pull request esterna potrebbe eseguirvi codice.
 
 La CI misura avvio, ricalcolo e report con 1, 10 e 30 analiti e segnala i
 peggioramenti. Le soglie si fissano dopo la misura della fase 1.
-
-## Fase 6: versione senza server
-
-Shinylive esegue R nel browser e richiede solo un sito statico interno. È la strada
-preferita rispetto a HTML e JavaScript, che obbligherebbero a riscrivere e rivalidare
-i calcoli.
-
-**Ostacolo principale: il report.** Quarto non funziona nel browser. Va provato il
-compilatore Typst per browser, riutilizzando l'impostazione grafica della fase 3. In
-alternativa, una pagina HTML stampabile.
-
-Si parte da un prototipo con uno scenario. Si prosegue solo se:
-
-- i risultati coincidono con quelli di R sul server;
-- il report è accettato dalla qualità;
-- l'avvio è accettabile sui PC del laboratorio;
-- è definito come registrare utente e versione.
-
-Segue un periodo in parallelo con la versione Docker.
 
 ## Decisioni necessarie
 
