@@ -1,4 +1,4 @@
-# Minimal content of the r reactiveValues, as passed to the report templates.
+# Minimal content of the r reactiveValues, as passed to the report template.
 # "PIOMBO" was selected but never saved, "CADMIO" was saved.
 report_params <- function(aim) {
   mydata <- data.table::data.table(
@@ -38,29 +38,78 @@ report_params <- function(aim) {
     estimate03x = list(),
     report04 = list(
       testmode = TRUE,
-      logo = system.file("rmd", "logo.pdf", package = "SIprecisa"),
       expaim = "scopo", method = "metodo", samples = "campioni",
       workers = "operatori", instrument = "strumento",
       description = "descrizione", discussion = "discussione",
       content = c("normality", "precision", "trueness"),
-      # fixed values: the test must not depend on the machine. Backslashes in
-      # Windows paths, moreover, are not handled by the LaTeX template
-      info = list(platform = list(version = "R version", os = "Linux"))
+      # fixed values: the test must not depend on the machine
+      info = list(platform = list(version = "R version",
+                                  pandoc = "C:\\Users\\ANDREA~1\\pandoc_1"))
     )
   )
 }
 
-# The template is knitted to markdown only: neither pandoc nor LaTeX are needed
-knit_template <- function(template, aim) {
+# The results are calculated and saved by the modules of the app
+app_params <- function(aim) {
+  filename <- system.file("extdata", paste0("raw_sample_", aim, ".csv"),
+                          package = "SIprecisa")
+  mydata <- data.table::fread(filename)
+  data.table::setnames(mydata, trimws(names(mydata)))
+  mydata$analita <- factor(trimws(mydata$analita))
+  valuevar <- ifelse(aim == "recuno", "misura", "misura1")
+
+  r <- shiny::reactiveValues(
+    aim01 = shiny::reactiveValues(aim = aim, version = "v0.0.0"),
+    loadfile02 = shiny::reactiveValues(
+      data = mydata, parvar = "analita", responsevar = valuevar,
+      secondresponsevar = if (aim == "rip") "misura2",
+      uncertaintyvar = if (aim == "recuno") "extunc",
+      parlist = mydata$analita |> unique()
+    )
+  )
+
+  results <- NULL
+  shiny::testServer(mod_estimate03_server, args = list(r = r), {
+    session$flushReact()
+    set <- function(...) {
+      values <- list(...)
+      names(values) <- paste0(aim, "-", names(values))
+      do.call(session$setInputs, values)
+    }
+    click <- 0
+    for (i in levels(mydata$analita)) {
+      click <- click + 1
+      session$setInputs(parameter = i)
+      set(udm = "mg/L", significance = "0.95")
+      if (aim != "rip") {
+        set(refvalue = 1.7, refuncertainty = ifelse(aim == "recuno", 0.1, 0))
+        set(submit = click)
+      }
+      session$setInputs(save = click)
+    }
+    results <<- shiny::isolate(
+      lapply(shiny::reactiveValuesToList(r), shiny::reactiveValuesToList)
+    )
+  })
+
+  results$report04 <- report_params("rip")$report04
+  results
+}
+
+# The template is filled with the results: Quarto is not needed
+knit_template <- function(params, format) {
   workdir <- tempfile("report")
   dir.create(workdir)
-  olddir <- setwd(workdir)
-  on.exit(setwd(olddir), add = TRUE)
+  on.exit(unlink(workdir, recursive = TRUE), add = TRUE)
 
-  file.copy(system.file("rmd", template, package = "SIprecisa"), "report.Rmd")
-  myenv <- new.env(parent = globalenv())
-  myenv$params <- report_params(aim)
-  output <- knitr::knit("report.Rmd", output = "report.md",
-                        envir = myenv, quiet = TRUE)
-  readLines(output, encoding = "UTF-8")
+  knit_report(workdir, params, format) |>
+    readLines(encoding = "UTF-8")
+}
+
+# On the CI server Quarto must be available: the tests can't be skipped
+skip_without_quarto <- function() {
+  if (!identical(Sys.getenv("CI"), "true")) {
+    testthat::skip_if(Sys.which("quarto") == "" && Sys.getenv("QUARTO_PATH") == "",
+                      "Quarto is not available")
+  }
 }

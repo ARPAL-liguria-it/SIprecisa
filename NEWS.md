@@ -1,3 +1,12 @@
+# SIprecisa v1.2.0
+
+* Il report pdf è creato con Quarto e Typst: LaTeX non è più necessario.
+* Il riepilogo Word contiene gli stessi grafici del report pdf.
+* Nel riepilogo Word gli intervalli di confidenza riportano il trattino tra i due estremi.
+* I testi inseriti dall'utente sono riportati come scritti, senza interpretare la sintassi Markdown.
+* Il report riporta la versione di Quarto e di Typst.
+* Eliminate le attese artificiali nella creazione dei report.
+
 # SIprecisa v1.1.1
 
 Calculation fixes: previously issued reports may be affected.

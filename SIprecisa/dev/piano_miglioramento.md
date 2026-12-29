@@ -79,7 +79,7 @@ in totale. Conteggi sulle versioni CRAN di dicembre 2026.
 |---|---|---|
 | fs | 48 (già presente) | **Sì**, per file e cartelle temporanee |
 | here | 50 | **Solo per sviluppo e test**: nell'app installata i file si trovano con `app_sys()` |
-| quarto | 58 | **Sì**, al posto di rmarkdown come motore dei report |
+| quarto | 58 | **No**: basta il programma Quarto, richiamato con processx (già presente) |
 | ggiraph | 69 | **Prima scelta** per i grafici interattivi |
 | echarts4r | 80 | Alternativa |
 | plotly | 80 | Da eliminare |
@@ -93,14 +93,13 @@ suggerimenti al passaggio del mouse: lo stesso codice serve schermo e report.
 Prima di decidere si realizza lo stesso grafico con entrambi, verificando selezione
 dei punti, uso da tastiera e fluidità.
 
-**Report con Quarto e Typst**
+**Report con Quarto e Typst: anticipato alla v1.2.0**
 
-- Un solo modello `.qmd` per PDF (Typst) e Word, al posto dei due attuali.
-- TeX Live esce dall'immagine Docker, che diventa più piccola e riproducibile.
-- La versione di Quarto va fissata, perché include Typst.
-- Da verificare: formato PDF/A per l'archiviazione e resa di formule e simboli.
-- Si risolve anche un limite attuale: su Windows il report PDF può non compilarsi,
-  perché LaTeX non accetta alcuni percorsi.
+- Un solo modello `inst/report/report.qmd` per PDF e Word, con gli stessi grafici.
+- TeX Live è uscito dall'immagine Docker e dalla CI. Il PDF si crea anche su Windows.
+- Quarto è fissato alla versione 1.6.37, con Typst 0.11.0, nel Dockerfile e nella CI.
+- La CI costruisce l'immagine Docker e vi crea i sei report.
+- Da fare: formato PDF/A, non disponibile con Typst 0.11.
 
 ## Fase 4: rilascio automatico
 
@@ -138,8 +137,8 @@ e una pull request esterna potrebbe eseguirvi codice.
 
 | Punto | Intervento |
 |---|---|
-| Creazione del report | Togliere le pause artificiali (`Sys.sleep`) e le chiamate a `gc()`; Typst al posto di LaTeX |
-| Attesa del report | Creazione in background con avanzamento reale; oggi l'interfaccia avvisa di attese fino a dieci minuti |
+| Creazione del report | Fatto nella v1.2.0: 2-4 secondi con due analiti su un PC |
+| Attesa del report | Creazione in background, se la misura con molti analiti lo rende necessario |
 | Avvio dell'app | Meno pacchetti e pagine di aiuto convertite in anticipo |
 | Avvio da ShinyProxy | Container già pronti all'arrivo dell'utente |
 | Calcoli | Un solo ricalcolo per modifica, grazie all'oggetto risultato unico |

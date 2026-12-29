@@ -6,6 +6,9 @@ output: html_document
 
 ## Versioni e modifiche di SIprecisa
 
+-   v1.2.0: il report pdf è creato con Quarto e Typst, senza LaTeX;
+    il riepilogo Word contiene i grafici e gli intervalli di confidenza completi;
+    i testi inseriti dall'utente sono riportati come scritti.
 -   v1.1.1: corretti l'esito del t-test per valori di _t_ sperimentale maggiori o uguali a 10,
     il calcolo del _bias_ relativo (ora riferito al valore di riferimento),
     la visualizzazione dei valori inferiori a 0.0001,

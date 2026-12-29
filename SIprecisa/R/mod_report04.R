@@ -1,6 +1,6 @@
 #' Report04 UI Function
 #'
-#' @description A shiny module for simple reporting by {pdf} Rmarkdown.
+#' @description A shiny module for simple reporting in {pdf} and {docx}.
 #'
 #' @param id,input,output,session Internal parameters for {shiny}.
 #' @return a text input (\code{expaim}), several area and text input (,
@@ -82,7 +82,7 @@ mod_report04_ui <- function(id){
         "Una volta cliccato il tasto 'Crea un report archiviabile',
         non chiudere o ricaricare la pagina finch\u00E9 non troverai
         nella tua cartella Download un file pdf con il nome
-        'performances-report_' seguito dalla data di oggi."
+        'performances_report-' seguito dalla data di oggi."
         ),
 
         shiny::tags$p(
@@ -91,9 +91,8 @@ mod_report04_ui <- function(id){
         'word_report-' seguito dalla data di oggi."),
 
         shiny::tags$p(
-        "A seconda di quanti parametri hai salvato, potrebbero volerci
-        fino a un massimo di dieci minuti,
-        anche se tipicamente ne bastano un paio."
+        "Di solito bastano pochi secondi. Il tempo aumenta con il numero di
+        parametri che hai salvato."
         )
       )
     )
@@ -112,14 +111,12 @@ mod_report04_ui <- function(id){
 
 #' makereport Server Functions
 #'
-#' @description A shiny module for simple reporting by {pdf} Rmarkdown.
+#' @description A shiny module for simple reporting in {pdf} and {docx}.
 #'
 #' @param id,input,output,session Internal parameters for {shiny}.
-#' @param inputreport a list of saved results to be passed to the {rmd}
-#'  report template. Additionally, the module uses a report template named
-#'  {comparison_report.Rmd} and a pdf logo named {"logoarpal.pdf"} located in
-#'  the {"SIprecisa/inst"} folder.
-#' @return a {pdf} report compiled following the {comparison_report.Rmd} template.
+#' @param r a {reactiveValues} with the results saved by the other modules.
+#' @return a {pdf} or a {docx} report compiled by \code{render_report} from the
+#'  \code{inst/report/report.qmd} template.
 #'
 #' @noRd
 #'
@@ -167,93 +164,37 @@ mod_report04_server <- function(id, r){
 
     r$report04 <- reactiveValues(info = sessioninfo::session_info())
 
-    output$makereport <- downloadHandler(
-      filename = function() {
-        paste0("performances_report-", sysdate, ".pdf")
-      },
-      content = function(file) {
-        withProgress(message = "Sto scrivendo il report...", {
-        # The report template is copied in a temporary directory to prevent
-        # user permission issues
-        reportpath <- system.file("rmd", "performances_report.Rmd",
-                                  package = "SIprecisa")
-        logopath <- system.file("rmd", "logo.pdf",
-                                package = "SIprecisa")
-
-        tempReport <- tempfile(fileext = ".Rmd")
-        tempLogo <- tempfile(fileext = ".pdf")
-        file.copy(reportpath, tempReport, overwrite = TRUE)
-        file.copy(logopath, tempLogo, overwrite = TRUE)
-
-        r$report04$logo <- logopath
-        r$report04$expaim <- input$expaim
-        r$report04$samples <- input$samples
-        r$report04$workers <- input$workers
-        r$report04$method <- input$method
-        r$report04$instrument <- input$instrument
-        r$report04$description <- input$description
-        r$report04$discussion <- input$discussion
-        r$report04$content <- input$content
+    # the same function is used for both the pdf and the docx files ----
+    write_report <- function(file, format) {
+      withProgress(message = "Sto scrivendo il report...", value = 0.3, {
+        fields <- c("expaim", "samples", "workers", "method", "instrument",
+                    "description", "discussion", "content")
+        for (i in fields) {
+          r$report04[[i]] <- input[[i]]
+        }
         r$report04$testmode <- isTRUE(getOption("shiny.testmode"))
 
-        # input parameters for the rmd file ----
         params <- isolate(lapply(reactiveValuesToList(r), reactiveValuesToList))
 
-        n_par <- length(params$estimate03) - 2
-        for (i in n_par) {
-          Sys.sleep(1)
-          incProgress(1 / n_par)
-        }
+        tryCatch(
+          render_report(file, params, format),
+          error = function(e) {
+            showNotification("Non \u00E8 stato possibile creare il report.",
+                             type = "error", duration = NULL)
+            stop(e)
+          }
+        )
+      })
+    }
 
-        # the report is compiled in a separate R environment
-        render_report(input = tempReport,
-                      output = file,
-                      params = params)
-
-        })
-      }
+    output$makereport <- downloadHandler(
+      filename = function() paste0("performances_report-", sysdate, ".pdf"),
+      content = function(file) write_report(file, "pdf")
     )
 
     output$getword <- downloadHandler(
-      filename = function() {
-        paste0("word_report-", sysdate, ".docx")
-      },
-      content = function(file) {
-        withProgress(message = "Sto scrivendo il report...", {
-          # The report template is copied in a temporary directory to prevent
-          # user permission issues
-          wordpath <- system.file("rmd", "word_report.Rmd",
-                                  package = "SIprecisa")
-
-          wordReport <- tempfile(fileext = ".Rmd")
-          file.copy(wordpath, wordReport, overwrite = TRUE)
-
-          r$report04$expaim <- input$expaim
-          r$report04$samples <- input$samples
-          r$report04$workers <- input$workers
-          r$report04$method <- input$method
-          r$report04$instrument <- input$instrument
-          r$report04$description <- input$description
-          r$report04$discussion <- input$discussion
-          r$report04$content <- input$content
-          r$report04$testmode <- isTRUE(getOption("shiny.testmode"))
-
-          # input parameters for the rmd file ----
-          params <- isolate(lapply(reactiveValuesToList(r), reactiveValuesToList))
-
-          n_par <- length(params$estimate03) - 2
-          for (i in n_par) {
-            Sys.sleep(1)
-            incProgress(1 / n_par)
-          }
-
-          # the report is compiled in a separate R environment
-          render_report(input = wordReport,
-                        output = file,
-                        params = params)
-
-        })
-      }
+      filename = function() paste0("word_report-", sysdate, ".docx"),
+      content = function(file) write_report(file, "docx")
     )
 
   })

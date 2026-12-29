@@ -118,49 +118,13 @@ test_that("D2: the save button is neither shown nor active", {
 })
 
 # D3: analytes selected but not saved altered the report ----
-test_that("D3: figure captions refer to the saved analyte only", {
-  for (aim in c("riprec", "rip", "recuno")) {
-    report <- knit_template("performances_report.Rmd", aim)
-
-    expect_true(any(grepl("per l'analita CADMIO", report)), info = aim)
-    expect_false(any(grepl("PIOMBO", report)), info = aim)
-  }
-})
-
-test_that("D3: the editable summary includes the saved analyte only", {
-  for (aim in c("riprec", "rip", "recuno")) {
-    report <- knit_template("word_report.Rmd", aim)
-
-    expect_true(any(grepl("CADMIO", report)), info = aim)
-    expect_false(any(grepl("PIOMBO", report)), info = aim)
-  }
-})
-
-test_that("the pdf and docx reports are created", {
-  skip_on_cran()
-  skip_if_not(rmarkdown::pandoc_available(), "pandoc is not available")
-
-  for (template in c("word_report.Rmd", "performances_report.Rmd")) {
-    is_pdf <- template == "performances_report.Rmd"
-    if (is_pdf) {
-      skip_if(Sys.which("pdflatex") == "", "LaTeX is not available")
-    }
-
+test_that("D3: the reports refer to the saved analyte only", {
+  for (format in c("pdf", "docx")) {
     for (aim in c("riprec", "rip", "recuno")) {
-      # LaTeX handles neither the backslashes nor the short names of the paths
-      # returned by tempfile() on Windows
-      workdir <- file.path(normalizePath(tempdir(), winslash = "/"),
-                           paste0("render_", aim, ifelse(is_pdf, "_pdf", "_docx")))
-      dir.create(workdir)
-      input <- file.path(workdir, "report.Rmd")
-      output <- file.path(workdir, ifelse(is_pdf, "report.pdf", "report.docx"))
-      file.copy(system.file("rmd", template, package = "SIprecisa"), input)
-      capture.output(suppressMessages(
-        render_report(input, output, report_params(aim))
-      ))
+      report <- knit_template(report_params(aim), format)
 
-      expect_equal(rawToChar(readBin(output, "raw", 2)),
-                   ifelse(is_pdf, "%P", "PK"), info = paste(template, aim))
+      expect_true(any(grepl("per l'analita CADMIO", report)), info = aim)
+      expect_false(any(grepl("PIOMBO", report)), info = aim)
     }
   }
 })

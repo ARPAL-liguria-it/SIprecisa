@@ -83,7 +83,6 @@ htmltormarkdown <- function(htmlstring){
     (\(x) gsub("</li>", "", x) )() |>
     (\(x) gsub("\u03b1", "$\\\\alpha$", x) )() |>
     (\(x) gsub("\u03bd", "$\\\\nu$", x) )() |>
-    (\(x) gsub("\u2013", "\\\\textendash\\\\", x) )() |>
     (\(x) gsub("\u21e8", "\n $\\\\Rightarrow$", x) )() |>
     (\(x) gsub("\u00b1", "$\\\\pm$", x) )() |>
     (\(x) gsub("R\u00B2", "$\\\\mathrm{R}^2$", x) )() |>
@@ -98,27 +97,6 @@ htmltormarkdown <- function(htmlstring){
     (\(x) gsub("\u03C7<sup>2</sup>", "$\\\\chi^2$", x) )() |>
     (\(x) gsub("\u03C7\u00B2", "$\\\\chi^2$", x) )()
   }
-}
-
-#' Rendering of an RMarkdown report
-#'
-#' @description The function passes some parameters to a RMarkdown file for
-#'  automatic reporting.
-#'
-#' @param input the {rmd} report template.
-#' @param output a temporary file for writing the content of the new report.
-#' @param params the parameters to be passed to the remport template.
-#'
-#' @return the function passes the parameters to a {Rmd} report template
-#'
-#' @noRd
-#' @importFrom rmarkdown render
-render_report <- function(input, output, params) {
-  rmarkdown::render(input,
-                    output_file = output,
-                    params = params,
-                    envir = new.env(parent = globalenv())
-                    )
 }
 
 #' {\%notin\%} operator
