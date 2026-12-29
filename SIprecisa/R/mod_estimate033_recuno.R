@@ -94,7 +94,7 @@ mod_estimate033_recuno_output_ui <- function(id) {
 
       help_card(
         card_title = "Cosa devi fare",
-        rmdfile = "help_estimate031_riprec.Rmd",
+        rmdfile = "help_estimate033_recuno.Rmd",
         rmdpackage = "SIprecisa"
       )
     ),

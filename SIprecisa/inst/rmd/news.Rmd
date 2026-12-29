@@ -11,7 +11,8 @@ output: html_document
     -   il riepilogo Word contiene i grafici e gli intervalli di confidenza completi;
     -   i testi inseriti dall'utente sono riportati come scritti;
     -   gli analiti seguono l'ordine del file csv nel menu di selezione e nei report;
-    -   la legenda dei grafici riporta sempre i simboli dei punti rimossi e non rimossi.
+    -   la legenda dei grafici riporta sempre i simboli dei punti rimossi e non rimossi;
+    -   la stima del recupero da un valore singolo riporta le istruzioni corrette.
 -   v1.1.1 del 29 dicembre 2026, distribuita insieme alla v1.2.0:
     -   corretto l'esito del t-test per valori di _t_ sperimentale maggiori o uguali a 10;
     -   corretto il calcolo del _bias_ relativo, ora riferito al valore di riferimento;

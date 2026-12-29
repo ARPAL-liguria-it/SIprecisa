@@ -173,3 +173,16 @@ test_that("the pages of the Leggimi menu are up to date", {
   expect_true(any(grepl(sprintf("%.2f%%", bias), read_page("examples_usage.Rmd"),
                         fixed = TRUE)))
 })
+
+test_that("each option shows its own instructions", {
+  uis <- list("031_riprec" = mod_estimate031_riprec_output_ui("x"),
+              "032_rip" = mod_estimate032_rip_output_ui("x"),
+              "033_recuno" = mod_estimate033_recuno_output_ui("x"))
+
+  for (i in names(uis)) {
+    help <- app_sys("rmd", paste0("help_estimate", i, ".Rmd")) |>
+      shiny::includeMarkdown() |>
+      as.character()
+    expect_true(grepl(help, as.character(uis[[i]]), fixed = TRUE), info = i)
+  }
+})

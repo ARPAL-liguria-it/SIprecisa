@@ -11,6 +11,7 @@
 * La legenda dei grafici nei report mostra sempre i simboli dei punti rimossi e non rimossi.
 * Nel report pdf i grafici non sono più separati dalla loro didascalia.
 * Gli analiti seguono l'ordine del file csv sia nel menu di selezione sia nei report.
+* Nella stima del recupero da un valore singolo sono mostrate le istruzioni corrette.
 * Rimosso il badge test-coverage, che mostrava l'esito dell'ultimo test su GitHub e non quello della versione in uso.
 
 # SIprecisa v1.1.1
