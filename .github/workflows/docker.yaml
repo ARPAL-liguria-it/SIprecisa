@@ -1,0 +1,40 @@
+# The image is built and the reports are created inside it. Nothing is published.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [stable, main, master]
+  workflow_dispatch:
+
+name: docker
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the image
+        run: docker build -t siprecisa .
+
+      - name: Create the reports inside the image
+        run: |
+          docker run --rm --network none \
+            -v "$PWD/SIprecisa/tests/testthat/helper-report.R:/tmp/helper-report.R:ro" \
+            -v "$PWD/SIprecisa/dev/check_image.R:/tmp/check_image.R:ro" \
+            siprecisa Rscript /tmp/check_image.R
+
+      - name: Start the app
+        run: |
+          docker run -d --name app -p 3838:3838 siprecisa
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null http://localhost:3838 && exit 0
+            sleep 2
+          done
+          docker logs app
+          exit 1

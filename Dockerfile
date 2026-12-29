@@ -5,16 +5,16 @@ RUN echo "\noptions(shiny.port=3838, shiny.host='0.0.0.0')" >> /usr/local/lib/R/
 
 # system libraries of general use
 RUN apt-get update -y && apt-get install -y \
-    pandoc \
-    pandoc-citeproc \
     libcairo2-dev \
     libxt-dev \
     make \
     zlib1g-dev \
     libcurl4-openssl-dev \
     libssl-dev \
+    curl \
     git \
     libicu-dev \
+    fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 # pin renv version
@@ -28,20 +28,16 @@ WORKDIR /build
 COPY SIprecisa/renv.lock /build/renv.lock
 RUN R -q -e 'options(warn=2); renv::restore(library = .libPaths())'
 
-# install TinyTex and latex dependencies
-ENV PATH="$PATH:/usr/local/texlive/bin/linux"
-ENV CTAN_REPO="https://mirror.ctan.org/systems/texlive/tlnet"
-RUN /rocker_scripts/install_texlive.sh
-RUN tlmgr install \
-    koma-script \
-    graphics \
-    babel-italian \
-    hyphen-italian \
-    microtype \
-    tex-gyre \
-    fancyhdr \
-    lastpage \
-    booktabs
+# install Quarto, which includes Typst: the pdf report does not need LaTeX.
+# Version and checksum are pinned, the same version is used by the CI
+ENV QUARTO_VERSION="1.6.37"
+ENV QUARTO_SHA256="7ec9346bca871f96fa9d8983f4dde1e659e8103075037daf4f547032315282b3"
+RUN curl -fsSL -o /tmp/quarto.deb \
+    "https://github.com/quarto-dev/quarto-cli/releases/download/v${QUARTO_VERSION}/quarto-${QUARTO_VERSION}-linux-amd64.deb" \
+    && echo "${QUARTO_SHA256}  /tmp/quarto.deb" | sha256sum -c - \
+    && dpkg -i /tmp/quarto.deb \
+    && rm /tmp/quarto.deb \
+    && quarto --version
 
 # install R code
 COPY SIprecisa /build/SIprecisa
