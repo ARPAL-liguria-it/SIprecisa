@@ -119,9 +119,9 @@ mod_estimate033_recuno_output_ui <- function(id) {
           title = list(icon("vials"), "Test statistici e parametri prestazionali"),
 
           bslib::nav_panel("Giustezza",
-            htmlOutput(ns("trueness")),
+            result_text(ns("trueness")),
             hr(),
-            htmlOutput(ns("ttest"))
+            result_text(ns("ttest"))
           )
         )
       )

@@ -124,6 +124,29 @@ quarto_path <- function() {
   unname(path)
 }
 
+#' Information on the running session
+#'
+#' @description Only base R is used: {sessioninfo} also starts Quarto, with a
+#'  command that fails on Windows.
+#'
+#' @return a named list of character values.
+#'
+#' @noRd
+#' @importFrom utils sessionInfo
+session_platform <- function() {
+  list(
+    version = R.version.string,
+    os = utils::sessionInfo()$running,
+    system = R.version$system,
+    ui = .Platform$GUI,
+    language = Sys.getenv("LANGUAGE", "(EN)"),
+    collate = Sys.getlocale("LC_COLLATE"),
+    ctype = Sys.getlocale("LC_CTYPE"),
+    tz = Sys.timezone(),
+    date = format(Sys.Date())
+  )
+}
+
 #' Version of Quarto and of the included Typst
 #'
 #' @return a character value.
@@ -157,7 +180,6 @@ quarto_version <- function() {
 render_report <- function(output, params, format = c("pdf", "docx")) {
   format <- match.arg(format)
   quarto <- quarto_path()
-  # {sessioninfo} does not find the version of Quarto on Windows
   params$report04$info$platform$quarto <- quarto_version()
 
   workdir <- tempfile("report")

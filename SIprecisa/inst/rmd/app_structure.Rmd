@@ -20,8 +20,8 @@ L'applicazione è suddivisa in moduli che svolgono operazioni
 concettualmente diverse e sequenziali all'interno dell'applicazione. Ad
 ogni esecuzione dell'applicazione, ogni modulo legge e scrive le
 informazioni necessarie all'applicazione in una lista `r`. Infine, la
-lista è passata a un file RMarkdown che viene compilato per la
-produzione di un report pdf.
+lista è passata a un modello Quarto che viene compilato per la
+produzione di un report pdf o di un riepilogo Word.
 
 In termini generali, ogni modulo richiama al suo interno delle funzioni
 che si occupano di trasformare i valori in ingresso, nei desiderati
@@ -45,7 +45,7 @@ Di seguito vengono elencati i moduli usati dall'applicazione:
     scopo.
 -   `mod_report04`: permette l'aggiunta di informazioni di contesto
     all'analisi, la selezione dei risultati di interesse e la produzione
-    di un report pdf.
+    di un report pdf o di un riepilogo Word.
 
 La stabilità e la correttezza delle funzionalità offerte dai moduli è
 oggetto di validazione automatizzata a ogni nuovo rilascio di
@@ -122,8 +122,10 @@ produzione dei risultati dell'analisi:
         forniti devono condividere le medesime unità di misura. In
         questo caso, è direttamente calcolato l'errore normalizzato (
         $E_n$ ) allo scopo di valutare se i due valori misurati siano
-        tra loro differenti, considerate le rispettive incertezze.\
-        In uscita viene fornita una lista contenente:
+        tra loro differenti, considerate le rispettive incertezze.
+
+    In entrambi i casi, in uscita viene fornita una lista contenente:
+
     -   le ipotesi nulla e alternativa associate al test;
     -   la differenza tra i due valori, corredata dalla sua incertezza
         combinata estesa;

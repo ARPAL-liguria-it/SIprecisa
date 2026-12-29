@@ -476,11 +476,15 @@ mod_loadfile02_server <- function(id, r) {
                            choices = numcol())
     })
 
-    ## update input with the analyte list
+    ## update input with the analyte list: the levels follow the order of the file,
+    ## which is also the order of the analytes in the menu and in the report
     parlist <- reactive({
       req(input$parvar)
 
-      datafile()[[input$parvar]] |> unique()
+      datafile()[[input$parvar]] |>
+        as.character() |>
+        unique() |>
+        (\(x) factor(x, levels = x))()
     })
 
 

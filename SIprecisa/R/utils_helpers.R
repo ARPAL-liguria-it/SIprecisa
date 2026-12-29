@@ -99,6 +99,22 @@ htmltormarkdown <- function(htmlstring){
   }
 }
 
+#' Text output with the results of a test
+#'
+#' @description The body of a {bslib} card is a flex container: without the
+#'  \code{div}, each part of a sentence with a tag, such as \code{<i>p</i>},
+#'  is shown on its own line.
+#'
+#' @param outputId the id of the output.
+#'
+#' @return a \code{div} with an \code{htmlOutput}.
+#'
+#' @noRd
+#' @import shiny
+result_text <- function(outputId) {
+  tags$div(htmlOutput(outputId))
+}
+
 #' {\%notin\%} operator
 #'
 #' @description The \code{\%notin\%} operator returns the opposite result of the

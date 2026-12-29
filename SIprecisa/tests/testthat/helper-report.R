@@ -49,8 +49,9 @@ report_params <- function(aim) {
   )
 }
 
-# The results are calculated and saved by the modules of the app
-app_params <- function(aim) {
+# The results are calculated and saved by the modules of the app,
+# "analytes" is the order in which they are saved
+app_params <- function(aim, analytes = c("boro", "ferro")) {
   filename <- system.file("extdata", paste0("raw_sample_", aim, ".csv"),
                           package = "SIprecisa")
   mydata <- data.table::fread(filename)
@@ -77,7 +78,7 @@ app_params <- function(aim) {
       do.call(session$setInputs, values)
     }
     click <- 0
-    for (i in levels(mydata$analita)) {
+    for (i in analytes) {
       click <- click + 1
       session$setInputs(parameter = i)
       set(udm = "mg/L", significance = "0.95")

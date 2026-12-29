@@ -117,13 +117,13 @@ mod_estimate032_rip_output_ui <- function(id) {
 
           bslib::nav_panel("Normalit\u00E0",
             h4("Test per la verifica della normalit\u00E0 (Shapiro-Wilk)"),
-            htmlOutput(ns("shapirotest")),
+            result_text(ns("shapirotest")),
             hr(),
             h4("Test per identificare possibili outliers (GESD)"),
-            htmlOutput(ns("outliers"))
+            result_text(ns("outliers"))
           ),
           bslib::nav_panel("Precisione",
-            htmlOutput(ns("precision"))
+            result_text(ns("precision"))
           )
         )
       )
@@ -256,10 +256,19 @@ mod_estimate032_rip_server <- function(id, r) {
     # using the row index to identify outliers
     keys <- reactiveVal()
 
-    observeEvent(plotly::event_data("plotly_click", source = "boxplot"), {
-      req(plotly::event_data("plotly_click", source = "boxplot")$key)
+    # clicks are read only after the plot has been drawn, otherwise {plotly}
+    # warns about an event that is not registered yet
+    plot_drawn <- reactiveVal(FALSE)
 
-      key_new <- plotly::event_data("plotly_click", source = "boxplot")$key
+    clicked <- reactive({
+      req(plot_drawn())
+      plotly::event_data("plotly_click", source = "boxplot")
+    })
+
+    observeEvent(clicked(), {
+      req(clicked()$key)
+
+      key_new <- clicked()$key
       key_old <- keys()
 
       if (key_new %in% key_old) {
@@ -334,13 +343,16 @@ mod_estimate032_rip_server <- function(id, r) {
       # if results have been saved, restore the boxplot
       if(r$estimate03[[r$estimate03$myparameter]]$saved |> isTRUE()){
 
-        r$estimate03[[r$estimate03$myparameter]]$plotlyboxplot
+        myplot <- r$estimate03[[r$estimate03$myparameter]]$plotlyboxplot
 
         # else a new boxplot is calculated and shown
       } else {
 
-        plotlyboxplot()
+        myplot <- plotlyboxplot()
       }
+
+      plot_drawn(TRUE)
+      myplot
       })
 
     # reactive R and mean X chart ----

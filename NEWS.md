@@ -6,6 +6,12 @@
 * I testi inseriti dall'utente sono riportati come scritti, senza interpretare la sintassi Markdown.
 * Il report riporta la versione di Quarto e di Typst.
 * Eliminate le attese artificiali nella creazione dei report.
+* Eliminati i warning su `quarto -V` e `plotly_click` all'uso dell'app: il pacchetto sessioninfo non è più necessario.
+* L'esito del test di Shapiro-Wilk è mostrato nell'app su una sola riga.
+* La legenda dei grafici nei report mostra sempre i simboli dei punti rimossi e non rimossi.
+* Nel report pdf i grafici non sono più separati dalla loro didascalia.
+* Gli analiti seguono l'ordine del file csv sia nel menu di selezione sia nei report.
+* Rimosso il badge test-coverage, che mostrava l'esito dell'ultimo test su GitHub e non quello della versione in uso.
 
 # SIprecisa v1.1.1
 

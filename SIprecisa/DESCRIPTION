@@ -26,7 +26,6 @@ Imports:
     plotly,
     processx,
     rcmdcheck,
-    sessioninfo,
     shiny (>= 1.7.5),
     shinyjs,
     stats,

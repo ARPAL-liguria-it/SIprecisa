@@ -18,8 +18,9 @@ format:
             #counter(page).get().first() di #counter(page).final().first()
           ])
         )
-        // long tables continue on the next page
-        #show figure: set block(breakable: true)
+        // long tables continue on the next page, while plots are kept together
+        // with their captions
+        #show figure.where(kind: "quarto-float-tbl"): set block(breakable: true)
         #show table.cell: set text(size: 10pt)
   docx: default
 ---

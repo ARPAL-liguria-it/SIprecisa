@@ -121,7 +121,6 @@ mod_report04_ui <- function(id){
 #' @noRd
 #'
 #' @import data.table
-#' @importFrom sessioninfo session_info
 mod_report04_server <- function(id, r){
   moduleServer( id, function(input, output, session){
     ns <- session$ns
@@ -162,7 +161,7 @@ mod_report04_server <- function(id, r){
    sysdate <- ifelse(isTRUE(getOption("shiny.testmode")), "testdate",
                      Sys.Date() |> as.character())
 
-    r$report04 <- reactiveValues(info = sessioninfo::session_info())
+    r$report04 <- reactiveValues(info = list(platform = session_platform()))
 
     # the same function is used for both the pdf and the docx files ----
     write_report <- function(file, format) {

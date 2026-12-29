@@ -45,14 +45,15 @@ mod_aim01_ui <- function(id) {
 
       bslib::card_footer(
         shiny::tags$div(
-          shiny::tags$span(style = "font-size:smaller",
-            paste0("SI precisa ", app_version(),
-                    ", validato al momento del rilascio ")),
-                    shiny::tags$a(href = "https://github.com/ARPAL-liguria-it/SIprecisa/actions/workflows/test-coverage.yaml",
-                      shiny::tags$img(src = "https://github.com/ARPAL-liguria-it/SIprecisa/actions/workflows/test-coverage.yaml/badge.svg",
-                                      alt = "esito della validazione")
-                                  ))
+          style = "font-size:smaller",
+          paste0("SI precisa ", app_version(), ", "),
+          shiny::tags$a(
+            href = "https://github.com/ARPAL-liguria-it/SIprecisa/actions",
+            target = "_blank",
+            "validato al momento del rilascio"
+          )
         )
+      )
     ),
 
     # conditional tabset with examples and instructions for the different options ----

@@ -6,15 +6,19 @@ output: html_document
 
 ## Versioni e modifiche di SIprecisa
 
--   v1.2.0: il report pdf è creato con Quarto e Typst, senza LaTeX;
-    il riepilogo Word contiene i grafici e gli intervalli di confidenza completi;
-    i testi inseriti dall'utente sono riportati come scritti.
--   v1.1.1: corretti l'esito del t-test per valori di _t_ sperimentale maggiori o uguali a 10,
-    il calcolo del _bias_ relativo (ora riferito al valore di riferimento),
-    la visualizzazione dei valori inferiori a 0.0001,
-    il salvataggio dei risultati con un numero insufficiente di valori,
-    i report in presenza di analiti selezionati ma non salvati
-    e la versione riportata nei report, che ora corrisponde a quella installata.
+-   v1.2.0 del 29 dicembre 2026:
+    -   il report pdf è creato con Quarto e Typst, senza LaTeX;
+    -   il riepilogo Word contiene i grafici e gli intervalli di confidenza completi;
+    -   i testi inseriti dall'utente sono riportati come scritti;
+    -   gli analiti seguono l'ordine del file csv nel menu di selezione e nei report;
+    -   la legenda dei grafici riporta sempre i simboli dei punti rimossi e non rimossi.
+-   v1.1.1 del 29 dicembre 2026, distribuita insieme alla v1.2.0:
+    -   corretto l'esito del t-test per valori di _t_ sperimentale maggiori o uguali a 10;
+    -   corretto il calcolo del _bias_ relativo, ora riferito al valore di riferimento;
+    -   corretta la visualizzazione dei valori inferiori a 0.0001;
+    -   impedito il salvataggio dei risultati con un numero insufficiente di valori;
+    -   corretti i report in presenza di analiti selezionati ma non salvati;
+    -   la versione riportata nei report corrisponde a quella installata.
 -   v1.1.0 del 12 ottobre 2024: aggiunto dockerfile per utilizzo con docker e shinyproxy.
 -   v1.0.1 del 29 gennaio 2024: risolto un errore nella funzione per identificare i possibili valori anomali.
 -   v1.0.0 del 29 gennaio 2024: primo rilascio stabile.

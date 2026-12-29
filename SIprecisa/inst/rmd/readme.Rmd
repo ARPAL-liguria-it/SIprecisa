@@ -11,18 +11,17 @@ parametri prestazionali di precisione e giustezza per serie di misure indipenden
 e coppie di misure indipendenti.
 
 Il software permette di sottoporre a test sequenziali più di un analita, riassumendo
-i risultati in un unico report in formato pdf.
+i risultati in un unico report in formato pdf o Word.
 
 #### Cosa può fare SIprecisa?
 * ottenere statistiche di base sulle serie di valori;
 * effettuare un test di normalità (Shapiro-Wilk) sulle serie di valori;
-* identificare la presenza di potenziali valori anomali mediante il test _genaralised extreme studentized deviate_ (GESD);
+* identificare la presenza di potenziali valori anomali mediante il test _generalised extreme studentized deviate_ (GESD);
 * escludere manualmente i valori potenzialmente anomali;
-
 * calcolare i parametri prestazionali di precisione;
-* calcoare i parametri prestazionali di giustezza;
+* calcolare i parametri prestazionali di giustezza;
 * identificare la presenza di bias ( $t$-test o calcolo dell' $E_n$ );
-* esportare i risultati in un report .pdf.
+* esportare i risultati in un report pdf e in un riepilogo Word modificabile.
 
 #### Di cosa ha bisogno SIprecisa?
 Un file .csv con il punto (.) come separatore decimale e la virgola (,) come 
@@ -41,6 +40,7 @@ Ti servirà organizzare il file con:
 Servono almeno 6 valori, fino a un massimo di 30 valori per ogni analita.
 
 Inoltre, per il calcolo dei parametri di prestazione di giustezza, si dovranno inserire:
+
   * il valore di riferimento;
   * l'incertezza estesa del valore di riferimento, se nota e diversa da zero.
 </details>
@@ -50,6 +50,7 @@ Inoltre, per il calcolo dei parametri di prestazione di giustezza, si dovranno i
 da una serie di misure in doppio, clicca qui </summary>
 
 Ti servirà organizzare il file con:
+
   * una colonna testuale con i nomi degli analiti di interesse;
   * una colonna numerica con i valori delle prime misure;
   * una colonna numerica con i valori delle seconde misure.
@@ -62,6 +63,7 @@ Servono almeno 8 coppie di valori, fino a un massimo di 30 valori per ogni anali
 clicca qui </summary>
 
 Ti servirà organizzare il file con:
+
   * una colonna testuale con i nomi degli analiti di interesse;
   * una colonna numerica con il valore della misura;
   * una colonna numerica con l'incertezza estesa della misura.
@@ -69,6 +71,7 @@ Ti servirà organizzare il file con:
 Può essere presente una sola misura per analita.
     
 Inoltre, nel corso del calcolo dei parametri di prestazione, si dovranno fornire:
+
   * il valore di riferimento;
   * l'incertezza estesa del valore di riferimento, se nota e diversa da zero.
 </details>
@@ -102,7 +105,6 @@ E.4. della medesima norma.
 I parametri di prestazione di precisione e giustezza sono stati calcolati in conformità
 alle definizioni fornite dalla guida 
 [Eurachem - The fitness for purpose of analytical methods](https://www.eurachem.org/images/stories/Guides/pdf/MV_guide_2nd_ed_EN.pdf).
-E.4. della medesima norma.
 
 #### Come funziona SIprecisa?
 L'applicazione è suddivisa in quattro schede con cui l'utente deve interagire in sequenza.
@@ -135,8 +137,8 @@ su di esso e confermata la propria scelta, l'utente non potrà tornare indietro.
   2. selezionare il parametro di interesse;
   3. digitare le unità di misura;
   4. digitare le eventuali altre informazioni richieste e, se presente, cliccare _Calcola_;
-  5. specificare il livello di confidenza desiderato per il calcolo delle prestazioni e l'esecuzione        dei test;
-  6. visualizzare il grafici e le statistiche di base;
+  5. specificare il livello di confidenza desiderato per il calcolo delle prestazioni e l'esecuzione dei test;
+  6. visualizzare i grafici e le statistiche di base;
   7. eventualmente rimuovere dei punti cliccando su di essi;
   8. visualizzare i risultati spostandosi tra le schede nella parte destra dello schermo;
   9. cliccare su _Salva_ per salvare il risultato;
@@ -159,8 +161,8 @@ Nel caso si voglia modificare un risultato già salvato:
 
   1. completare i campi con le informazioni accessorie;
   2. selezionare le sezioni da includere nel report;
-  3. cliccare su _Crea il report_;
-  4. aspettare che il file .pdf compaia tra i file scaricati.
+  3. cliccare su _Crea un report archiviabile_ per il file pdf o su _Crea un riepilogo modificabile_ per il file Word;
+  4. aspettare che il file compaia tra i file scaricati.
   
 </details>
 <br>
@@ -174,11 +176,9 @@ La correttezza dei risultati forniti dalle funzioni impiegate da SIprecisa, l'in
 tra le funzioni e la stabilità dell'interfaccia utente, sono oggetto di oltre 450 test.
 Tali test sono eseguiti in automatico a ogni nuovo rilascio di versione.
 
-L'esito dei controlli del 2024-05-10 per la versione 1.1.0,
-è riassunto nelle seguenti etichette aggiornate automaticamente:
-<!-- badges: start -->
-[![R-CMD-check](https://github.com/ARPAL-liguria-it/SIprecisa/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ARPAL-liguria-it/SIprecisa/actions/workflows/R-CMD-check.yaml) [![test-coverage](https://github.com/ARPAL-liguria-it/SIprecisa/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/ARPAL-liguria-it/SIprecisa/actions/workflows/test-coverage.yaml)
-<!-- badges: end -->
+L'esito dei controlli è consultabile, per ogni versione, nella
+[pagina dedicata su GitHub](https://github.com/ARPAL-liguria-it/SIprecisa/actions).
+La versione in uso è indicata nella scheda _Scopo_ e in ogni report.
 
 Infine, il software SIprecisa è ospitato all'interno di un server ad accesso controllato
 e non soggetto ad aggiornamento o modifiche non intenzionali.
