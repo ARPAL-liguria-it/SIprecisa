@@ -14,6 +14,7 @@ RUN apt-get update -y && apt-get install -y \
     curl \
     git \
     libicu-dev \
+    libuv1-dev \
     fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
