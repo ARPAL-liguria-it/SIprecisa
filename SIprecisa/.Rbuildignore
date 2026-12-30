@@ -3,13 +3,14 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^data-raw$
-dev_history.R
 ^dev$
-$run_dev.*
-^.here$
+^\.here$
 ^LICENSE\.md$
 ^README\.Rmd$
+^README\.html$
 ^CODE_OF_CONDUCT\.md$
 ^\.github$
+^codecov\.yml$
 ^app\.R$
 ^rsconnect$
+_\.new\.png$
