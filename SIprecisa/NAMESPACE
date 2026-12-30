@@ -27,60 +27,79 @@ import(ggplot2, except = last_plot)
 import(markdown)
 import(patchwork)
 import(shiny)
-importFrom(DT,DTOutput)
-importFrom(DT,datatable)
-importFrom(DT,renderDT)
-importFrom(bslib,accordion)
-importFrom(bslib,accordion_panel)
-importFrom(bslib,bs_theme)
-importFrom(bslib,card)
-importFrom(bslib,card_body)
-importFrom(bslib,card_footer)
-importFrom(bslib,card_header)
-importFrom(bslib,layout_column_wrap)
-importFrom(bslib,layout_columns)
-importFrom(bslib,layout_sidebar)
-importFrom(bslib,nav_menu)
-importFrom(bslib,nav_panel)
-importFrom(bslib,nav_spacer)
-importFrom(bslib,navset_card_tab)
-importFrom(bslib,navset_hidden)
-importFrom(bslib,page_navbar)
-importFrom(golem,activate_js)
-importFrom(golem,add_resource_path)
-importFrom(golem,bundle_resources)
-importFrom(golem,favicon)
-importFrom(golem,with_golem_options)
+importFrom(DT,
+  DTOutput,
+  datatable,
+  renderDT
+)
+importFrom(bslib,
+  accordion,
+  accordion_panel,
+  bs_add_rules,
+  bs_theme,
+  card,
+  card_body,
+  card_footer,
+  card_header,
+  layout_column_wrap,
+  layout_columns,
+  layout_sidebar,
+  nav_menu,
+  nav_panel,
+  nav_spacer,
+  navset_card_tab,
+  navset_hidden,
+  page_navbar
+)
+importFrom(ggplot2,ggsave)
+importFrom(golem,
+  activate_js,
+  add_resource_path,
+  bundle_resources,
+  favicon,
+  with_golem_options
+)
 importFrom(htmltools,css)
-importFrom(plotly,add_annotations)
-importFrom(plotly,add_boxplot)
-importFrom(plotly,add_lines)
-importFrom(plotly,add_markers)
-importFrom(plotly,config)
-importFrom(plotly,layout)
-importFrom(plotly,plot_ly)
-importFrom(plotly,plotlyOutput)
+importFrom(knitr,
+  kable,
+  knit
+)
+importFrom(plotly,
+  add_annotations,
+  add_boxplot,
+  add_lines,
+  add_markers,
+  config,
+  layout,
+  plot_ly,
+  plotlyOutput,
+  renderPlotly
+)
 importFrom(processx,run)
-importFrom(plotly,renderPlotly)
-importFrom(shiny,HTML)
-importFrom(shiny,column)
-importFrom(shiny,icon)
-importFrom(shiny,includeMarkdown)
-importFrom(shiny,shinyApp)
-importFrom(shiny,tagAppendAttributes)
-importFrom(shiny,tagList)
-importFrom(shiny,tags)
-importFrom(shinyjs,disable)
-importFrom(shinyjs,enable)
-importFrom(shinyjs,useShinyjs)
-importFrom(stats,aggregate)
-importFrom(stats,as.formula)
-importFrom(stats,confint)
-importFrom(stats,lm)
-importFrom(stats,median)
-importFrom(stats,qt)
-importFrom(stats,sd)
-importFrom(stats,shapiro.test)
-importFrom(stats,t.test)
-importFrom(utils,packageVersion)
-importFrom(utils,sessionInfo)
+importFrom(shiny,
+  icon,
+  includeMarkdown,
+  shinyApp
+)
+importFrom(shinyjs,
+  disable,
+  enable,
+  useShinyjs
+)
+importFrom(stats,
+  aggregate,
+  as.formula,
+  confint,
+  lm,
+  median,
+  qt,
+  sd,
+  shapiro.test,
+  t.test
+)
+importFrom(utils,
+  head,
+  packageName,
+  packageVersion,
+  sessionInfo
+)

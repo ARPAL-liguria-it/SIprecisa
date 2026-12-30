@@ -206,9 +206,9 @@ mod_loadfile02_server <- function(id, r) {
 
       switch(
         r$aim01$aim,
-        "riprec" = includeMarkdown(system.file("rmd", "help_loadfile02_riprec.Rmd", package = "SIprecisa")),
-        "rip" = includeMarkdown(system.file("rmd", "help_loadfile02_rip.Rmd", package = "SIprecisa")),
-        "recuno" = includeMarkdown(system.file("rmd", "help_loadfile02_recuno.Rmd", package = "SIprecisa"))
+        "riprec" = includeMarkdown(app_sys("rmd", "help_loadfile02_riprec.Rmd")),
+        "rip" = includeMarkdown(app_sys("rmd", "help_loadfile02_rip.Rmd")),
+        "recuno" = includeMarkdown(app_sys("rmd", "help_loadfile02_recuno.Rmd"))
       )
     })
 
@@ -233,16 +233,23 @@ mod_loadfile02_server <- function(id, r) {
     })
 
     # data are imported as a data.table with fread
-    datafile <- reactive({
-      csvimport(userFile()$datapath)
-
-      # data.table::fread(userFile()$datapath,
-      #                   header = "auto",
-      #                   stringsAsFactors = TRUE)
+    imported <- reactive({
+      csvimport_checked(userFile()$datapath)
     })
+
+    datafile <- reactive(imported()$data)
 
 
     # validating the data ----
+    ## the file must be completely read and without empty cells
+    cellsok <- reactive({
+      validate(
+        need(is.null(imported()$problem), imported()$problem)
+      )
+
+      TRUE
+    })
+
     ## required number of numerical columns
     reqsumnum <- reactive({
       req(is_length_aim_one())
@@ -254,12 +261,7 @@ mod_loadfile02_server <- function(id, r) {
     reqminvalues <- reactive({
       req(is_length_aim_one())
 
-      switch(
-        r$aim01$aim,
-        "riprec" = 6,
-        "rip" = 8,
-        "recuno" = 1
-      )
+      min_values(r$aim01$aim)
     })
 
     ## required maximum number of values
@@ -365,7 +367,44 @@ mod_loadfile02_server <- function(id, r) {
 
     ## checking that is all fine
     dataok <- reactive({
-      charok() & numok() & valuesok()
+      cellsok() & charok() & numok() & valuesok()
+    })
+
+    ## checking the second series of responses, if required
+    pairedok <- reactive({
+      req(is_length_aim_one())
+
+      if (r$aim01$aim == "rip") {
+        req(input$secondresponsevar)
+
+        validate(
+          need(input$secondresponsevar != input$responsevar,
+               message = "Le due serie di risposte devono essere in due colonne diverse.")
+        )
+      }
+
+      TRUE
+    })
+
+    ## checking the column with the uncertainties, if required
+    uncok <- reactive({
+      req(is_length_aim_one())
+
+      if (r$aim01$aim == "recuno") {
+        req(input$uncertaintyvar)
+
+        validate(
+          need(input$uncertaintyvar != input$responsevar,
+               message = "Le risposte e l'incertezza estesa devono essere in due colonne diverse.")
+        )
+
+        validate(
+          need(all(datafile()[[input$uncertaintyvar]] >= 0),
+               message = "Hai fornito valori di incertezza estesa negativi.")
+        )
+      }
+
+      TRUE
     })
 
 
@@ -461,7 +500,8 @@ mod_loadfile02_server <- function(id, r) {
       freezeReactiveValue(input, "secondresponsevar")
       updateSelectizeInput(session,
                            "secondresponsevar",
-                           selected = numcol()[2],
+                           # a different column from the one of the first responses
+                           selected = setdiff(numcol(), input$responsevar)[1],
                            choices = numcol())
     })
 
@@ -472,7 +512,8 @@ mod_loadfile02_server <- function(id, r) {
       freezeReactiveValue(input, "uncertaintyvar")
       updateSelectizeInput(session,
                            "uncertaintyvar",
-                           selected = numcol()[2],
+                           # a different column from the one of the first responses
+                           selected = setdiff(numcol(), input$responsevar)[1],
                            choices = numcol())
     })
 
@@ -491,6 +532,9 @@ mod_loadfile02_server <- function(id, r) {
     ## show the uploaded data into a table
     output$datatable <- DT::renderDT({
       req(isTRUE(dataok()))
+      # the messages are shown only after a column has been selected
+      if (!is.null(input$secondresponsevar)) pairedok()
+      if (!is.null(input$uncertaintyvar)) uncok()
 
       DT::datatable(
       datafile(),
@@ -516,6 +560,11 @@ mod_loadfile02_server <- function(id, r) {
     r$loadfile02 <- shiny::reactiveValues()
 
     observeEvent(input$nextbtn, {
+      # it is not possible to go on with wrong data
+      req(isTRUE(dataok()))
+      req(isTRUE(pairedok()))
+      req(isTRUE(uncok()))
+
       showModal(
         modalDialog(
           title = "Non potrai tornare indietro",
@@ -532,6 +581,8 @@ mod_loadfile02_server <- function(id, r) {
 
     observeEvent(input$yesbtn, {
       req(isTRUE(dataok()))
+      req(isTRUE(pairedok()))
+      req(isTRUE(uncok()))
 
       removeModal()
 

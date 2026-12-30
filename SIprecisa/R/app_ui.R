@@ -6,7 +6,7 @@
 #' @noRd
 #'
 #' @import shiny
-#' @importFrom bslib bs_theme page_navbar nav_panel nav_menu nav_spacer
+#' @importFrom bslib bs_theme bs_add_rules page_navbar nav_panel nav_menu nav_spacer
 
 app_ui <- function(request) {
   tagList(
@@ -19,7 +19,8 @@ app_ui <- function(request) {
       theme = bslib::bs_theme(bootswatch = "cosmo",
                               version = 5,
                               navbar_bg = "#2780E3",
-                              navbar_brand_font_size = "2rem"),
+                              navbar_brand_font_size = "2rem") |>
+        bslib::bs_add_rules(app_rules()),
       title = "SI precisa",
       window_title = "SI precisa",
       lang = "it",
@@ -38,27 +39,43 @@ app_ui <- function(request) {
                       align = "right",
         bslib::nav_panel("Per iniziare", value = "readme",
                         includeMarkdown(
-                          system.file("rmd", "readme.Rmd", package = "SIprecisa")
+                          app_sys("rmd", "readme.Rmd")
                        )),
         bslib::nav_panel("Esempi", value = "examples",
                          includeMarkdown(
-                           system.file("rmd", "examples_usage.Rmd", package = "SIprecisa")
+                           app_sys("rmd", "examples_usage.Rmd")
                          )),
         bslib::nav_panel("Validazione", value = "tests",
                          includeMarkdown(
-                           system.file("rmd", "test_details.Rmd", package = "SIprecisa")
+                           app_sys("rmd", "test_details.Rmd")
                          )),
         bslib::nav_panel("Versioni", value = "news",
                          includeMarkdown(
-                           system.file("rmd", "news.Rmd", package = "SIprecisa")
+                           app_sys("rmd", "news.Rmd")
                          )),
         bslib::nav_panel("Struttura", value = "structure",
                          includeMarkdown(
-                           system.file("rmd", "app_structure.Rmd", package = "SIprecisa")
+                           app_sys("rmd", "app_structure.Rmd")
                          ))
       )
 
     )
+  )
+}
+
+#' Style rules of the application
+#'
+#' @description {bslib} hides the disabled items of the navigation bar, which are
+#'  here the steps not yet available, and aligns the tabs next to the card title.
+#'
+#' @return a character value with CSS rules.
+#'
+#' @noRd
+app_rules <- function() {
+  paste(
+    ".navbar .nav-link[disabled] { display: block !important; }",
+    ".bslib-card .card-header.bslib-navs-card-title > .nav { flex: 0 1 auto; }",
+    sep = "\n"
   )
 }
 

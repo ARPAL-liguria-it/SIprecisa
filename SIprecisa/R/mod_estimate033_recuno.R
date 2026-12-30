@@ -298,13 +298,6 @@ mod_estimate033_recuno_server <- function(id, r) {
 
     })
 
-    # min number of values
-    minval <- reactive({
-      req(input_data())
-
-      dim(input_data())[1]
-    })
-
     ## reference value and uncertainty
     observeEvent(input$submit, ignoreInit = TRUE, {
       r$estimate03x$refvalue <- input$refvalue
@@ -351,8 +344,6 @@ mod_estimate033_recuno_server <- function(id, r) {
       if(r$estimate03[[r$estimate03$myparameter]]$saved |> isTRUE()){
 
         validate(
-          need(minval() >= 1,
-               message = "Serve almeno un valore per poter calcolare i parametri prestazionali"),
           need(ok_calc() == 1, "Serve un valore di riferimento per questo risultato"),
           need(ok_unc() == 1, "Serve l'incertezza estesa del valore di riferimento per questo risultato")
         )
@@ -363,8 +354,6 @@ mod_estimate033_recuno_server <- function(id, r) {
       } else {
 
         validate(
-          need(minval() >= 1,
-               message = "Serve almeno un valore per poter calcolare i parametri prestazionali"),
           need(ok_click() == 1, "Clicca Calcola per aggiornare i risultati."),
           need(ok_calc() == 1, "Serve un valore di riferimento per questo risultato"),
           need(ok_unc() == 1, "Serve l'incertezza estesa del valore di riferimento per questo risultato")
@@ -392,7 +381,6 @@ mod_estimate033_recuno_server <- function(id, r) {
     })
 
     output$summarytable <- DT::renderDT({
-      req(minval() >= 1)
       req(ok_calc() == 1)
       req(ok_unc() == 1)
 
@@ -466,8 +454,6 @@ mod_estimate033_recuno_server <- function(id, r) {
 
     output$ttest <- renderText({
       validate(
-        need(minval() >= 1,
-             message = "Serve almeno un valore per poter calcolare i parametri prestazionali"),
         need(r$estimate03x$refvalue != 0, message = "")
       )
       # if results have been saved, restore the t-test results
@@ -520,8 +506,6 @@ mod_estimate033_recuno_server <- function(id, r) {
       if (r$estimate03[[r$estimate03$myparameter]]$saved |> isTRUE()) {
 
         validate(
-          need(minval() >= 1,
-               message = "Serve almeno un valore per poter calcolare i parametri prestazionali"),
           need(ok_calc() == 1, "Serve un valore di riferimento per questo risultato"),
           need(ok_unc() == 1, "Serve l'incertezza estesa del valore di riferimento per questo risultato")
         )
@@ -531,8 +515,6 @@ mod_estimate033_recuno_server <- function(id, r) {
       } else {
 
         validate(
-          need(minval() >= 1,
-               message = "Serve almeno un valore per poter calcolare i parametri prestazionali"),
           need(ok_click() == 1, "Clicca Calcola per aggiornare i risultati."),
           need(ok_calc() == 1, "Serve un valore di riferimento per questo risultato"),
           need(ok_unc() == 1, "Serve l'incertezza estesa del valore di riferimento per questo risultato")

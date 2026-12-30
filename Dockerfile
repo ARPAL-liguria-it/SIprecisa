@@ -1,6 +1,6 @@
-FROM rocker/r-ver:4.4.1
+FROM rocker/r-ver:4.6.2
 
-RUN /rocker_scripts/setup_R.sh https://packagemanager.posit.co/cran/__linux__/jammy/2024-09-20
+RUN /rocker_scripts/setup_R.sh https://packagemanager.posit.co/cran/__linux__/resolute/2026-12-29
 RUN echo "\noptions(shiny.port=3838, shiny.host='0.0.0.0')" >> /usr/local/lib/R/etc/Rprofile.site
 
 # system libraries of general use
@@ -14,11 +14,12 @@ RUN apt-get update -y && apt-get install -y \
     curl \
     git \
     libicu-dev \
+    libuv1-dev \
     fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 # pin renv version
-ENV RENV_VERSION="1.0.7"
+ENV RENV_VERSION="1.3.1"
 RUN R -q -e "options(warn=2); install.packages('remotes')"
 RUN R -q -e "options(warn=2); remotes::install_version('renv', '${RENV_VERSION}')"
 
@@ -43,6 +44,8 @@ RUN curl -fsSL -o /tmp/quarto.deb \
 COPY SIprecisa /build/SIprecisa
 RUN R CMD INSTALL /build/SIprecisa
 
+# recent Ubuntu images already have a user with the same id
+RUN if id ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi
 RUN groupadd -g 1000 shiny && useradd -c 'shiny' -u 1000 -g 1000 -m -d /home/shiny -s /sbin/nologin shiny
 USER shiny
 

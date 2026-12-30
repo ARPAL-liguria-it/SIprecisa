@@ -56,8 +56,8 @@ Aggiornamento a R 4.6 e ai pacchetti correnti, in un rilascio dedicato e senza a
 modifiche. I risultati devono coincidere con quelli della fase 1.
 
 - Archivio dei pacchetti fissato a una data, non "latest".
-- Stessa versione di R e di renv nel lockfile, nel Dockerfile e nella CI. Oggi il
-  Dockerfile usa R 4.4.1 e renv 1.0.7, il lockfile R 4.4.3 e renv 1.1.4.
+- Stessa versione di R e di renv nel lockfile, nel Dockerfile e nella CI. Dalla
+  v1.3.0: R 4.6.2, renv 1.3.1 e CRAN al 29 dicembre 2026, come in SIconfronta.
 - Attenzione a ggplot2, che passa dalla serie 3 alla 4.
 
 ## Fase 3: struttura e dipendenze

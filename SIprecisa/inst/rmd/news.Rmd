@@ -6,6 +6,15 @@ output: html_document
 
 ## Versioni e modifiche di SIprecisa
 
+-   v1.3.0 del 30 dicembre 2026:
+    -   i file csv letti solo in parte o con celle vuote sono rifiutati con un messaggio: prima le righe successive a una riga vuota o incompleta erano scartate senza avviso;
+    -   le due serie di risposte, o la risposta e la sua incertezza estesa, devono essere in colonne diverse;
+    -   importati i file csv con punto e virgola e separatore decimale punto anche se contengono colonne di numeri interi;
+    -   un secondo clic sullo stesso punto del grafico lo include di nuovo;
+    -   i punti esclusi di un analita salvato sono mantenuti quando lo si seleziona di nuovo;
+    -   i valori tutti uguali sono segnalati con un messaggio;
+    -   le unità di misura sono riportate nei report come scritte;
+    -   aggiornati R e i pacchetti utilizzati; calcoli ed esiti non cambiano.
 -   v1.2.1 del 30 dicembre 2026:
     -   nei grafici dei report i punti sono disegnati al loro valore, senza spostamenti casuali in verticale; tabelle, calcoli ed esiti non cambiano.
 -   v1.2.0 del 29 dicembre 2026:

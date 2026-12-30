@@ -58,7 +58,7 @@ test_that("ggboxplot_recuno", {
                                "ug/L")
 
   expect_true(testplot |>
-                ggplot2::is.ggplot())
+                inherits("ggplot"))
   expect_equal(testplot$labels$y, "myvalue (ug/L)")
 })
 

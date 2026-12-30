@@ -138,11 +138,11 @@ boxplot_recuno <- function(data,
   plotly::plot_ly(source = "en") |>
     plotly::add_markers(
       data = mydf,
-      y = ~ value,
-      x = ~ label,
-      error_y = ~ list(symmetric = FALSE,
-                       arrayminus = min_error,
-                       array = max_error),
+      y = mydf$value,
+      x = mydf$label,
+      error_y = list(symmetric = FALSE,
+                     arrayminus = mydf$min_error,
+                     array = mydf$max_error),
       marker = list(
         size = 30,
         symbol = "square"
@@ -245,7 +245,7 @@ ggboxplot_recuno <- function(data,
       ),
       width = 0
     ) +
-    ggplot2::labs(x = ggplot2::element_blank(),
+    ggplot2::labs(x = NULL,
                   y = ylabtitle) +
     ggplot2::scale_x_discrete(expand = expansion(add = c(0.5, 0.9)),
                               breaks = c("valore misurato",
