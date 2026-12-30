@@ -1,6 +1,6 @@
 Package: SIprecisa
 Title: SIprecisa
-Version: 1.2.1
+Version: 1.3.0
 Date: 2026-12-30
 Authors@R: 
     person("Andrea", "Bazzano", , "andrea.bazzano@arpal.liguria.it", role = c("cre", "aut"),

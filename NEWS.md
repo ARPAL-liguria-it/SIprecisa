@@ -1,3 +1,30 @@
+# SIprecisa v1.3.0
+
+Correzioni all'importazione dei dati: i report già emessi vanno riesaminati se il file csv
+aveva righe vuote o incomplete.
+
+* I file csv letti solo in parte sono rifiutati: le righe dopo una riga vuota o incompleta
+  erano scartate senza avviso.
+* I file csv con celle vuote sono rifiutati, indicando riga e colonna.
+* Le due serie di risposte, o la risposta e la sua incertezza estesa, devono essere in colonne
+  diverse. Le incertezze estese negative sono rifiutate.
+* I file csv con punto e virgola e separatore decimale punto sono importati anche se contengono
+  colonne di numeri interi.
+
+Altre correzioni:
+
+* Un secondo clic sullo stesso punto del grafico lo include di nuovo.
+* I punti esclusi di un analita salvato non si perdono quando lo si seleziona di nuovo.
+* I valori tutti uguali sono segnalati con un messaggio: prima l'app si interrompeva.
+* I caratteri speciali nelle unità di misura sono riportati nei report come scritti.
+
+Allineamento con SIconfronta:
+
+* Le funzioni comuni alle due app sono in file identici (`R/utils_common.R`, `R/fct_loadfile02.R`).
+* Il numero minimo di valori è definito in un solo punto; le soglie non cambiano.
+* Le due app usano le stesse versioni di R (4.6.2) e dei pacchetti (CRAN al 29 dicembre 2026).
+  Calcoli ed esiti non cambiano.
+
 # SIprecisa v1.2.1
 
 * Nei grafici dei report i punti sono disegnati al loro valore: prima erano spostati a caso anche in verticale.
