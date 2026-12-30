@@ -37,29 +37,94 @@ csvimport <- function(mypath){
                                 sep = ";", dec = ",",
                                 header = "auto", stringsAsFactors = TRUE)
 
-    # some csv file may use semicolon as field delimiter and dot as decimal delimiter
-    # to avoid numbers to be imported as character, the numeric columns are counted
-    numcol <- sapply(mydata, is.numeric) |> sum()
+    # some csv file may use semicolon as field delimiter and dot as decimal delimiter:
+    # columns having only numbers separated by a dot are identified
+    is_number <- "^[-+]?[0-9]*[.]?[0-9]+([eE][-+]?[0-9]+)?$"
+    dotcol <- names(mydata)[vapply(mydata, function(x) {
+      is.factor(x) && all(grepl(is_number, levels(x)))
+    }, logical(1))]
 
-    # then the columns with numbers separated by a dot are identified
-    dotcol <- sapply(mydata, function(x) !any(grepl("[^0-9.]", x)))
+    # dots are not converted if commas are used as decimal separator in other
+    # columns: in that case 1.234 could be one thousand two hundred thirty-four
+    commacol <- vapply(mydata, is.double, logical(1))
 
-    # only when numbers separated by dots are identified in character columns,
-    # they are converted to numeric
-    if(numcol == 0 && sum(dotcol) != 0) {
-      mydata[, (names(dotcol)[dotcol]) := lapply(.SD,
-                # character are imported as factors, and to convert to numeric
-                # this little trick is required
-                function (x) as.numeric(levels(x))[x]),
+    if (!any(commacol) && length(dotcol) != 0) {
+      mydata[, (dotcol) := lapply(.SD, function(x) as.numeric(levels(x))[x]),
              .SDcols = dotcol]
-
-    } else {
-
-      mydata
-
     }
+
+    mydata
 
   }
 
+}
 
+#' Import a CSV file and check that it is complete
+#'
+#' @description \code{data.table::fread} stops at the first empty or irregular
+#'  row and the following ones are discarded with just a warning in the console.
+#'  Here the reason is returned, together with the position of the empty cells.
+#'
+#' @param mypath a string with the path of the csv file to be imported.
+#'
+#' @return a list with the imported \code{data} and a \code{problem}, being a
+#'  message for the user or \code{NULL} for complete files.
+#'
+#' @noRd
+csvimport_checked <- function(mypath) {
+  problem <- NULL
+
+  data <- withCallingHandlers(
+    csvimport(mypath),
+    warning = function(w) {
+      text <- conditionMessage(w)
+      if (grepl("Stopped early|Discarded single-line footer", text)) {
+        row <- regmatches(text, regexpr("(?<=on line )[0-9]+", text, perl = TRUE))
+        problem <<- paste0(
+          "Il file non \u00E8 stato letto per intero: ",
+          if (length(row) == 1) {
+            sprintf("la riga %s \u00E8 vuota o ha", row)
+          } else {
+            "l'ultima riga ha"
+          },
+          " un numero di colonne diverso dalle altre. ",
+          "Correggi il file e caricalo di nuovo."
+        )
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+
+  if (is.null(problem)) problem <- empty_cells(data)
+
+  list(data = data, problem = problem)
+}
+
+#' Message with the position of the empty cells
+#'
+#' @param data a \code{data.frame} with the imported data.
+#' @param maxcells the maximum number of cells to be listed.
+#'
+#' @return a character value or \code{NULL} if there are no empty cells.
+#'
+#' @noRd
+#' @importFrom utils head
+empty_cells <- function(data, maxcells = 5L) {
+  is_empty <- vapply(data, function(x) is.na(x) | !nzchar(trimws(as.character(x))),
+                     logical(nrow(data)))
+  position <- which(matrix(is_empty, nrow = nrow(data)), arr.ind = TRUE)
+  n <- nrow(position)
+
+  if (n == 0) return(NULL)
+
+  position <- position[order(position[, 1], position[, 2]), , drop = FALSE]
+  # the first row of the file has the column names
+  cells <- sprintf("riga %s, colonna %s", position[, 1] + 1,
+                   names(data)[position[, 2]])
+
+  sprintf("Il file contiene %s cell%s vuot%s: %s%s. Completa o elimina %s e carica di nuovo il file.",
+          n, ifelse(n == 1, "a", "e"), ifelse(n == 1, "a", "e"),
+          paste(utils::head(cells, maxcells), collapse = "; "),
+          ifelse(n > maxcells, sprintf(" e altre %s", n - maxcells), ""),
+          ifelse(n == 1, "la riga", "le righe"))
 }

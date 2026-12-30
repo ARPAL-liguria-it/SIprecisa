@@ -10,7 +10,7 @@ test_that("ggboxplot_rip works well", {
                                 "pounds_a",
                                 "pounds_b")
 
-  expect_true(mytestplot |> ggplot2::is.ggplot())
+  expect_true(mytestplot |> inherits("ggplot"))
   expect_equal(mytestplot$labels$y, "| differenza relativa | (%)")
 })
 

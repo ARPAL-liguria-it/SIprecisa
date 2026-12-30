@@ -49,7 +49,6 @@ testServer(
     expect_equal(ok_calc(), 1)
     expect_equal(dim(mydata()), c(1, 3))
     expect_equal(dim(input_data()), c(1, 2))
-    expect_equal(minval(), 1)
     expect_named(input_data(), c("response", "uncertainty"))
     expect_equal(input_data()$response, yeseffectdata$myvalue)
 

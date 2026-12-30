@@ -146,7 +146,7 @@ test_that("ggboxplot_riprec works well", {
                                  "ug/L")
 
   expect_equal(mytestplot1 |> length(), 2)
-  expect_true(mytestplot1 |> ggplot2::is.ggplot())
+  expect_true(mytestplot1 |> inherits("ggplot"))
   expect_equal(mytestplot1[[1]]$labels$y, "pounds (ug/L)")
 
   mytestplot2 <- ggboxplot_riprec(testdata,
@@ -156,7 +156,7 @@ test_that("ggboxplot_riprec works well", {
                                   conflevel = 0.95,
                                   "ug/L")
 
-  expect_true(mytestplot2 |> ggplot2::is.ggplot())
+  expect_true(mytestplot2 |> inherits("ggplot"))
   expect_equal(mytestplot2$labels$y, "pounds (ug/L)")
 })
 
