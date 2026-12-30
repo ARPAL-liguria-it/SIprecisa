@@ -621,7 +621,9 @@ ggboxplot_riprec <- function(data,
                                       col = rimosso),
                          # the key of a level without points is drawn too
                          show.legend = TRUE,
-                         width = 0.2) +
+                         # only along x: the points are drawn at their value
+                         width = 0.2,
+                         height = 0) +
     ggplot2::scale_y_continuous(limits = c(ymin, ymax)) +
     ggplot2::labs(x = ggplot2::element_blank(),
                   y = ylabtitle,

@@ -1,3 +1,8 @@
+# SIprecisa v1.2.1
+
+* Nei grafici dei report i punti sono disegnati al loro valore: prima erano spostati a caso anche in verticale.
+  Tabelle, calcoli ed esiti non cambiano.
+
 # SIprecisa v1.2.0
 
 * Il report pdf è creato con Quarto e Typst: LaTeX non è più necessario.
