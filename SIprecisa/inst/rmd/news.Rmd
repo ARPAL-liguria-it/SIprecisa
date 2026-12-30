@@ -6,6 +6,8 @@ output: html_document
 
 ## Versioni e modifiche di SIprecisa
 
+-   v1.2.1 del 30 dicembre 2026:
+    -   nei grafici dei report i punti sono disegnati al loro valore, senza spostamenti casuali in verticale; tabelle, calcoli ed esiti non cambiano.
 -   v1.2.0 del 29 dicembre 2026:
     -   il report pdf è creato con Quarto e Typst, senza LaTeX;
     -   il riepilogo Word contiene i grafici e gli intervalli di confidenza completi;
