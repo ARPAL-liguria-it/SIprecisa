@@ -339,11 +339,14 @@ mod_estimate031_riprec_server <- function(id, r) {
 
     clicked <- reactive({
       req(plot_drawn())
-      plotly::event_data("plotly_click", source = "boxplot")
+      # with this priority a second click on the same point is also considered
+      plotly::event_data("plotly_click", source = "boxplot", priority = "event")
     })
 
     observeEvent(clicked(), {
       req(clicked()$key)
+      # the points of saved results can't be changed
+      req(!isTRUE(r$estimate03[[r$estimate03$myparameter]]$saved))
 
       key_new <- clicked()$key
       key_old <- keys()
@@ -356,9 +359,9 @@ mod_estimate031_riprec_server <- function(id, r) {
 
     })
 
-    # reset the keys index when changing the parameter
+    # reset the keys index when changing the parameter, or restore the saved one
     observeEvent(r$estimate03$myparameter, {
-      keys(NULL)
+      keys(removed_points(r$estimate03[[r$estimate03$myparameter]]))
     })
 
     # flag per i punti selezionati
@@ -382,11 +385,16 @@ mod_estimate031_riprec_server <- function(id, r) {
       input_data()[input_data()$outlier == FALSE,]
     })
 
-    # min number of values
-    minval <- reactive({
-      req(selected_data())
+    # reason why the tests can't be performed, NULL if there are no problems
+    problem <- reactive({
+      req(input_data())
 
-      dim(selected_data())[1]
+      test_problem(input_data(), minval = min_values("riprec"))
+    })
+
+    # flag for preventing incomplete results from being saved
+    observe({
+      r$estimate03x$sufficient <- is.null(problem())
     })
 
     ## reference value and uncertainty
@@ -521,6 +529,7 @@ mod_estimate031_riprec_server <- function(id, r) {
       "%s (W = %.3f, <i>p</i>-value = %.4f)</br>"
 
     shapiro_html <- reactive({
+      req(is.null(problem()))
       # don't update the list if results have been already saved
       req(r$estimate03[[r$estimate03$myparameter]]$saved |> isFALSE() ||
             r$estimate03[[r$estimate03$myparameter]]$saved |> is.null())
@@ -538,8 +547,7 @@ mod_estimate031_riprec_server <- function(id, r) {
 
     output$shapirotest <- renderText({
       validate(
-        need(minval() >= 6,
-             message = "Servono almeno 6 valori per poter calcolare i parametri prestazionali")
+        need(is.null(problem()), problem())
       )
       # if results have been saved, restore the normality test results
       if (r$estimate03[[r$estimate03$myparameter]]$saved |> isTRUE()) {
@@ -559,7 +567,7 @@ mod_estimate031_riprec_server <- function(id, r) {
 
     outliers_html <- reactive({
       req(selected_data())
-      req(minval() >= 6)
+      req(is.null(problem()))
       # don't update the list if results have been already saved
       req(r$estimate03[[r$estimate03$myparameter]]$saved |> isFALSE() ||
             r$estimate03[[r$estimate03$myparameter]]$saved |> is.null())
@@ -578,8 +586,7 @@ mod_estimate031_riprec_server <- function(id, r) {
 
     output$outliers <- renderText({
       validate(
-        need(minval() >= 6,
-             message = "Servono almeno 6 valori per poter calcolare i parametri prestazionali")
+        need(is.null(problem()), problem())
       )
       # if results have been saved, restore the outliers test results
       if (r$estimate03[[r$estimate03$myparameter]]$saved |> isTRUE()) {
@@ -596,6 +603,7 @@ mod_estimate031_riprec_server <- function(id, r) {
     # results for the t-test ----
     ttest_list <- reactive({
       req(selected_data())
+      req(is.null(problem()))
       req(r$estimate03x$click == 1)
       req(r$estimate03x$refvalue)
       req(r$estimate03x$refuncertainty == 0)
@@ -650,6 +658,7 @@ mod_estimate031_riprec_server <- function(id, r) {
     # results for the En-test ----
     entest_list <- reactive({
       req(selected_data())
+      req(is.null(problem()))
       req(r$estimate03x$click == 1)
       req(r$estimate03x$refvalue)
       req(r$estimate03x$refuncertainty != 0)
@@ -702,8 +711,7 @@ mod_estimate031_riprec_server <- function(id, r) {
 
     output$ttest <- renderText({
       validate(
-        need(minval() >= 6,
-             message = "Servono almeno 6 valori per poter calcolare i parametri prestazionali"),
+        need(is.null(problem()), problem()),
         need(r$estimate03x$refvalue != 0, message = "")
       )
 
@@ -722,6 +730,7 @@ mod_estimate031_riprec_server <- function(id, r) {
 
     # trueness performances ----
     trueness_results <- reactive({
+      req(is.null(problem()))
       req(r$estimate03x$click == 1)
 
       fct_trueness_riprec(data = selected_data(),
@@ -773,8 +782,7 @@ mod_estimate031_riprec_server <- function(id, r) {
       # if results have been saved, restore the t-test results
       if (r$estimate03[[r$estimate03$myparameter]]$saved |> isTRUE()) {
         validate(
-          need(minval() >= 6,
-               message = "Servono almeno 6 valori per poter calcolare i parametri prestazionali"),
+          need(is.null(problem()), problem()),
           need(ok_calc() == 1, "Serve un valore di riferimento per questo risultato")
         )
 
@@ -783,8 +791,7 @@ mod_estimate031_riprec_server <- function(id, r) {
       } else {
 
         validate(
-          need(minval() >= 6,
-               message = "Servono almeno 6 valori per poter calcolare i parametri prestazionali"),
+          need(is.null(problem()), problem()),
           need(ok_click() == 1, "Clicca Calcola per aggiornare i risultati."),
           need(ok_calc() == 1, "Serve un valore di riferimento per questo risultato")
         )
@@ -796,6 +803,7 @@ mod_estimate031_riprec_server <- function(id, r) {
 
     # precision performances ----
     precision_results <- reactive({
+      req(is.null(problem()))
       req(r$estimate03x$click == 1)
       req(r$estimate03[[r$estimate03$myparameter]]$saved |> isFALSE() ||
             r$estimate03[[r$estimate03$myparameter]]$saved |> is.null())
@@ -838,8 +846,7 @@ mod_estimate031_riprec_server <- function(id, r) {
       # if results have been saved, restore the t-test results
       if (r$estimate03[[r$estimate03$myparameter]]$saved |> isTRUE()) {
         validate(
-          need(minval() >= 6,
-               message = "Servono almeno 6 valori per poter calcolare i parametri prestazionali")
+          need(is.null(problem()), problem())
         )
 
         r$estimate03[[r$estimate03$myparameter]]$precision_html
@@ -847,8 +854,7 @@ mod_estimate031_riprec_server <- function(id, r) {
       } else {
 
         validate(
-          need(minval() >= 6,
-               message = "Servono almeno 6 valori per poter calcolare i parametri prestazionali"),
+          need(is.null(problem()), problem()),
           need(r$estimate03x$click == 1, "Clicca Calcola per aggiornare i risultati.")
         )
 
@@ -858,15 +864,10 @@ mod_estimate031_riprec_server <- function(id, r) {
     })
 
 
-    # results can be saved only when there are enough values ----
-    observe({
-      r$estimate03x$sufficient <- minval() >= 6
-    })
-
     # saving the outputs ----
 
     observeEvent(precision_html(), {
-      req(minval() >= 6)
+      req(is.null(problem()))
 
       # all the results are calculated before storing any of them: if one is not
       # available, the stored results are not partially updated

@@ -262,11 +262,14 @@ mod_estimate032_rip_server <- function(id, r) {
 
     clicked <- reactive({
       req(plot_drawn())
-      plotly::event_data("plotly_click", source = "boxplot")
+      # with this priority a second click on the same point is also considered
+      plotly::event_data("plotly_click", source = "boxplot", priority = "event")
     })
 
     observeEvent(clicked(), {
       req(clicked()$key)
+      # the points of saved results can't be changed
+      req(!isTRUE(r$estimate03[[r$estimate03$myparameter]]$saved))
 
       key_new <- clicked()$key
       key_old <- keys()
@@ -279,9 +282,9 @@ mod_estimate032_rip_server <- function(id, r) {
 
     })
 
-    # reset the keys index when changing the parameter
+    # reset the keys index when changing the parameter, or restore the saved one
     observeEvent(r$estimate03$myparameter, {
-      keys(NULL)
+      keys(removed_points(r$estimate03[[r$estimate03$myparameter]]))
     })
 
     # flag per i punti selezionati
@@ -315,11 +318,25 @@ mod_estimate032_rip_server <- function(id, r) {
       input_data()[input_data()$outlier == FALSE,]
     })
 
-    # min number of values
-    minval <- reactive({
-      req(selected_data())
+    # reason why the tests can't be performed, NULL if there are no problems:
+    # normality and outliers require fewer values than the precision
+    problem <- reactive({
+      req(input_data())
 
-      dim(selected_data())[1]
+      test_problem(input_data(), minval = 6L, response = "rel_response")
+    })
+
+    precision_problem <- reactive({
+      req(input_data())
+
+      test_problem(input_data(), minval = min_values("rip"),
+                   response = "rel_response",
+                   purpose = "calcolare i parametri prestazionali")
+    })
+
+    # flag for preventing incomplete results from being saved
+    observe({
+      r$estimate03x$sufficient <- is.null(precision_problem())
     })
 
     # reactive boxplot ----
@@ -425,6 +442,7 @@ mod_estimate032_rip_server <- function(id, r) {
       "%s (W = %.3f, <i>p</i>-value = %.4f)</br>"
 
     shapiro_html <- reactive({
+      req(is.null(problem()))
       # don't update the list if results have been already saved
       req(r$estimate03[[r$estimate03$myparameter]]$saved |> isFALSE() ||
             r$estimate03[[r$estimate03$myparameter]]$saved |> is.null())
@@ -442,8 +460,7 @@ mod_estimate032_rip_server <- function(id, r) {
 
     output$shapirotest <- renderText({
       validate(
-        need(minval() >= 6,
-             message = "Servono almeno 6 valori per eseguire il test")
+        need(is.null(problem()), problem())
       )
       # if results have been saved, restore the normality test results
       if (r$estimate03[[r$estimate03$myparameter]]$saved |> isTRUE()) {
@@ -462,7 +479,7 @@ mod_estimate032_rip_server <- function(id, r) {
 
     outliers_html <- reactive({
       req(selected_data())
-      req(minval() >= 6)
+      req(is.null(problem()))
       # don't update the list if results have been already saved
       req(r$estimate03[[r$estimate03$myparameter]]$saved |> isFALSE() ||
             r$estimate03[[r$estimate03$myparameter]]$saved |> is.null())
@@ -485,8 +502,7 @@ mod_estimate032_rip_server <- function(id, r) {
 
     output$outliers <- renderText({
       validate(
-        need(minval() >= 6,
-             message = "Servono almeno 6 valori per eseguire il test")
+        need(is.null(problem()), problem())
       )
       # if results have been saved, restore the outliers test results
       if (r$estimate03[[r$estimate03$myparameter]]$saved |> isTRUE()) {
@@ -501,6 +517,7 @@ mod_estimate032_rip_server <- function(id, r) {
 
     # precision performances ----
     precision_results <- reactive({
+      req(is.null(precision_problem()))
       req(r$estimate03[[r$estimate03$myparameter]]$saved |> isFALSE() ||
             r$estimate03[[r$estimate03$myparameter]]$saved |> is.null())
       req(selected_data())
@@ -533,8 +550,7 @@ mod_estimate032_rip_server <- function(id, r) {
 
     output$precision <- renderText({
       validate(
-        need(minval() >= 8,
-             message = "Servono almeno 8 valori per poter calcolare i parametri prestazionali")
+        need(is.null(precision_problem()), precision_problem())
       )
       # if results have been saved, restore the t-test results
       if (r$estimate03[[r$estimate03$myparameter]]$saved |> isTRUE()) {
@@ -549,15 +565,10 @@ mod_estimate032_rip_server <- function(id, r) {
     })
 
 
-    # results can be saved only when there are enough values ----
-    observe({
-      r$estimate03x$sufficient <- minval() >= 8
-    })
-
     # saving the outputs ----
 
     observeEvent(precision_html(), {
-      req(minval() >= 8)
+      req(is.null(precision_problem()))
 
       # all the results are calculated before storing any of them: if one is not
       # available, the stored results are not partially updated
