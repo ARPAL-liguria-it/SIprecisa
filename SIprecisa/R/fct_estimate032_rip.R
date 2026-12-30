@@ -41,7 +41,7 @@ boxplot_rip <- function(data,
   plotly::plot_ly(source = "boxplot") |>
     plotly::add_boxplot(
       data = datanoutlier,
-      y = ~ myresponse * 100,
+      y = datanoutlier$myresponse * 100,
       x = "differenze",
       name = "boxplot",
       type = "box",
@@ -54,7 +54,7 @@ boxplot_rip <- function(data,
     ) |>
     plotly::add_markers(
       data = mydata,
-      y = ~ myresponse * 100,
+      y = mydata$myresponse * 100,
       x = "differenze",
       name = "differenze",
       marker = list(
@@ -62,7 +62,7 @@ boxplot_rip <- function(data,
         colors = I(cols),
         size = 10
       ),
-      key = ~ key,
+      key = mydata$key,
       hoverinfo = "y",
       hovertemplate = paste('%{y:.3r}', udm)
     ) |>
@@ -144,13 +144,13 @@ shewart_rip <- function(data,
   # comparing confidence intervals
   plotly::plot_ly(source = "boxplot",
                   data = mydata,
-                  y = ~perc_ranges ,
-                  x = ~mymean,
+                  y = mydata$perc_ranges,
+                  x = mydata$mymean,
                   name = "differenza",
                   type = "scatter",
                   mode = "markers",
                   showlegend = FALSE,
-                  key = ~ key,
+                  key = mydata$key,
                   hovertemplate = paste('%{y:.3r}', "%"),
                   marker = list(
                     color = I(cols),
@@ -263,13 +263,13 @@ ggboxplot_rip <- function(data,
                          # only along x: the points are drawn at their value
                          width = 0.2,
                          height = 0) +
-    ggplot2::labs(x = ggplot2::element_blank(),
+    ggplot2::labs(x = NULL,
                   y = ylabtitle1,
                   title = "Boxplot") +
     ggplot2::scale_color_manual(values = cols,
                                 breaks = c("s\u00EC", "no"),
                                 labels = c("rimosso", "non rimosso"),
-                                name = ggplot2::element_blank(),
+                                name = NULL,
                                 drop = FALSE) +
     ggplot2::theme_bw() +
     ggplot2::theme(legend.position = "top")
@@ -303,7 +303,7 @@ ggboxplot_rip <- function(data,
     ggplot2::scale_color_manual(values = cols,
                                 breaks = c("s\u00EC", "no"),
                                 labels = c("rimosso", "non rimosso"),
-                                name = ggplot2::element_blank(),
+                                name = NULL,
                                 drop = FALSE) +
     ggplot2::theme_bw() +
     ggplot2::theme(legend.position = "none")

@@ -392,7 +392,7 @@ boxplot_riprec <- function(data,
   plotly::plot_ly(source = "boxplot") |>
     plotly::add_boxplot(
       data = datanoutlier,
-      y = ~ response,
+      y = datanoutlier$response,
       x = "misure",
       name = "boxplot",
       type = "box",
@@ -405,7 +405,7 @@ boxplot_riprec <- function(data,
     ) |>
     plotly::add_markers(
       data = data,
-      y = ~ response,
+      y = data$response,
       x = "misure",
       name = "valori",
       marker = list(
@@ -413,7 +413,7 @@ boxplot_riprec <- function(data,
         colors = I(cols),
         size = 10
       ),
-      key = ~ key,
+      key = data$key,
       hoverinfo = "y",
       hovertemplate = paste('%{y:.3r}', udm)
     ) |>
@@ -499,16 +499,16 @@ confint_riprec <- function(data,
   # comparing confidence intervals
   plotly::plot_ly(source = "confint",
     data = myconfint,
-    y = ~meanval ,
-    x = ~label,
+    y = myconfint$meanval,
+    x = myconfint$label,
     name = "CI",
     type = "scatter",
     mode = "markers",
     color = I("#2780E3"),
     showlegend = FALSE,
     key = NULL,
-    error_y = ~list(
-      array = uncertainty
+    error_y = list(
+      array = myconfint$uncertainty
     ),
     #hoverinfo = "y",
     hovertemplate = paste('%{y:.3r}', '\u00B1', '%{error_y.array:.2r}', udm)
@@ -625,13 +625,13 @@ ggboxplot_riprec <- function(data,
                          width = 0.2,
                          height = 0) +
     ggplot2::scale_y_continuous(limits = c(ymin, ymax)) +
-    ggplot2::labs(x = ggplot2::element_blank(),
+    ggplot2::labs(x = NULL,
                   y = ylabtitle,
                   title = "Boxplot delle misure") +
     ggplot2::scale_color_manual(values = cols,
                                 breaks = c("s\u00EC", "no"),
                                 labels = c("rimosso", "non rimosso"),
-                                name = ggplot2::element_blank(),
+                                name = NULL,
                                 drop = FALSE) +
     ggplot2::theme_bw() +
     ggplot2::theme(legend.position = "top")
@@ -648,8 +648,8 @@ ggboxplot_riprec <- function(data,
       width = 0
       ) +
     ggplot2::scale_y_continuous(limits = c(ymin, ymax)) +
-    ggplot2::labs(y = ggplot2::element_blank(),
-                  x = ggplot2::element_blank(),
+    ggplot2::labs(y = NULL,
+                  x = NULL,
                   title = "Intervalli di confidenza delle medie") +
     ggplot2::theme_bw()
 
